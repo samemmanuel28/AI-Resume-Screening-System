@@ -1,0 +1,40 @@
+{
+    "candidate_id": "C001",
+    "name": "Arjun Kumar",
+    "skills": [
+        "Python",
+        "Machine Learning",
+        "SQL",
+        "Pandas",
+        "NumPy",
+        "Scikit-learn",
+        "TensorFlow"
+    ],
+    "education": [
+        {
+            "degree": "B.Tech",
+            "field": "Computer Science and Engineering",
+            "institution": "ABC Institute of Technology"
+        }
+    ],
+    "experience": [
+        {
+            "role": "Machine Learning Intern",
+            "company": "DataTech Solutions",
+            "years": 1
+        }
+    ],
+    "projects": [
+        {
+            "title": "Customer Churn Prediction",
+            "description": "Built a machine learning model using Python and Scikit-learn to predict customer churn."
+        },
+        {
+            "title": "Sales Dashboard",
+            "description": "Created a data analysis dashboard using Python, Pandas and SQL."
+        }
+    ],
+    "certifications": [
+        "AWS Certified Cloud Practitioner"
+    ]
+}

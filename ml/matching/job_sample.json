@@ -1,0 +1,21 @@
+{
+    "job_id": "J001",
+    "title": "Machine Learning Engineer",
+    "required_skills": [
+        "Python",
+        "Machine Learning",
+        "SQL",
+        "Scikit-learn"
+    ],
+    "preferred_skills": [
+        "TensorFlow",
+        "AWS",
+        "Docker"
+    ],
+    "required_experience": 1,
+    "education": [
+        "Computer Science",
+        "Artificial Intelligence"
+    ],
+    "description": "We are looking for a Machine Learning Engineer with experience in Python, machine learning and SQL. The candidate should be familiar with Scikit-learn and should have at least one year of relevant experience. Experience with TensorFlow, AWS and Docker is preferred."
+}
