@@ -18,3 +18,42 @@ class JobResponse(JobBase):
 
     class Config:
         from_attributes = True
+
+class CandidateBase(BaseModel):
+    candidate_id: str
+    name: str
+    skills: List[str]
+    experience: Optional[List[dict]] = None
+    projects: Optional[List[dict]] = None
+
+class CandidateCreate(CandidateBase):
+    pass
+
+class CandidateResponse(CandidateBase):
+    id: int
+    class Config:
+        from_attributes = True
+
+
+class RankingBase(BaseModel):
+    job_id: str
+    candidate_id: str
+    required_matched_skills: Optional[List[str]] = None
+    required_missing_skills: Optional[List[str]] = None
+    required_match_percentage: Optional[int] = None
+    preferred_matched_skills: Optional[List[str]] = None
+    preferred_missing_skills: Optional[List[str]] = None
+    preferred_match_percentage: Optional[int] = None
+    experience_score: Optional[int] = None
+    candidate_experience_years: Optional[int] = None
+    required_experience_years: Optional[int] = None
+    tfidf_similarity: Optional[int] = None
+    final_score: Optional[int] = None
+
+class RankingCreate(RankingBase):
+    pass
+
+class RankingResponse(RankingBase):
+    id: int
+    class Config:
+        from_attributes = True

@@ -55,3 +55,46 @@ def get_job_by_id(job_id: str, db: Session = Depends(get_db)):
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+
+@app.post("/candidates", response_model=schemas.CandidateResponse)
+def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(get_db)):
+    db_candidate = models.Candidate(**candidate.dict())
+    db.add(db_candidate)
+    db.commit()
+    db.refresh(db_candidate)
+    return db_candidate
+
+
+@app.get("/candidates", response_model=List[schemas.CandidateResponse])
+def get_all_candidates(db: Session = Depends(get_db)):
+    return db.query(models.Candidate).all()
+
+
+@app.get("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
+def get_candidate_by_id(candidate_id: str, db: Session = Depends(get_db)):
+    candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    return candidate
+
+
+@app.post("/rankings", response_model=schemas.RankingResponse)
+def create_ranking(ranking: schemas.RankingCreate, db: Session = Depends(get_db)):
+    db_ranking = models.Ranking(**ranking.dict())
+    db.add(db_ranking)
+    db.commit()
+    db.refresh(db_ranking)
+    return db_ranking
+
+
+@app.get("/rankings", response_model=List[schemas.RankingResponse])
+def get_all_rankings(db: Session = Depends(get_db)):
+    return db.query(models.Ranking).all()
+
+
+@app.get("/rankings/{ranking_id}", response_model=schemas.RankingResponse)
+def get_ranking_by_id(ranking_id: int, db: Session = Depends(get_db)):
+    ranking = db.query(models.Ranking).filter(models.Ranking.id == ranking_id).first()
+    if not ranking:
+        raise HTTPException(status_code=404, detail="Ranking not found")
+    return ranking
