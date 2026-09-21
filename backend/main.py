@@ -1,4 +1,8 @@
 from fastapi import FastAPI
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent / "ml" / "matching"))
+from matcher import calculate_skill_match, calculate_experience_match, calculate_tfidf_similarity
 
 app = FastAPI()
 
@@ -32,14 +36,42 @@ from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException
 from database import SessionLocal, get_db
 import schemas
+from sqlalchemy.exc import IntegrityError
 
 @app.post("/jobs", response_model=schemas.JobResponse)
 def create_job(job: schemas.JobCreate, db: Session = Depends(get_db)):
+    existing = db.query(models.Job).filter(models.Job.job_id == job.job_id).first()
+    if existing:
+        raise HTTPException(status_code=400, detail=f"Job with job_id '{job.job_id}' already exists")
+
     db_job = models.Job(**job.dict())
     db.add(db_job)
     db.commit()
     db.refresh(db_job)
     return db_job
+
+@app.put("/jobs/{job_id}", response_model=schemas.JobResponse)
+def update_job(job_id: str, job_update: schemas.JobCreate, db: Session = Depends(get_db)):
+    db_job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
+    if not db_job:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    for field, value in job_update.dict().items():
+        setattr(db_job, field, value)
+
+    db.commit()
+    db.refresh(db_job)
+    return db_job
+
+@app.delete("/jobs/{job_id}")
+def delete_job(job_id: str, db: Session = Depends(get_db)):
+    db_job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
+    if not db_job:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    db.delete(db_job)
+    db.commit()
+    return {"detail": f"Job '{job_id}' deleted successfully"}
 
 from fastapi import Path
 from typing import List
@@ -64,6 +96,30 @@ def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(g
     db.refresh(db_candidate)
     return db_candidate
 
+@app.put("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
+def update_candidate(candidate_id: str, candidate_update: schemas.CandidateCreate, db: Session = Depends(get_db)):
+    db_candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
+    if not db_candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    for field, value in candidate_update.dict().items():
+        setattr(db_candidate, field, value)
+
+    db.commit()
+    db.refresh(db_candidate)
+    return db_candidate
+
+
+@app.delete("/candidates/{candidate_id}")
+def delete_candidate(candidate_id: str, db: Session = Depends(get_db)):
+    db_candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
+    if not db_candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    db.delete(db_candidate)
+    db.commit()
+    return {"detail": f"Candidate '{candidate_id}' deleted successfully"}
+
 
 @app.get("/candidates", response_model=List[schemas.CandidateResponse])
 def get_all_candidates(db: Session = Depends(get_db)):
@@ -86,6 +142,30 @@ def create_ranking(ranking: schemas.RankingCreate, db: Session = Depends(get_db)
     db.refresh(db_ranking)
     return db_ranking
 
+@app.put("/rankings/{ranking_id}", response_model=schemas.RankingResponse)
+def update_ranking(ranking_id: int, ranking_update: schemas.RankingCreate, db: Session = Depends(get_db)):
+    db_ranking = db.query(models.Ranking).filter(models.Ranking.id == ranking_id).first()
+    if not db_ranking:
+        raise HTTPException(status_code=404, detail="Ranking not found")
+
+    for field, value in ranking_update.dict().items():
+        setattr(db_ranking, field, value)
+
+    db.commit()
+    db.refresh(db_ranking)
+    return db_ranking
+
+
+@app.delete("/rankings/{ranking_id}")
+def delete_ranking(ranking_id: int, db: Session = Depends(get_db)):
+    db_ranking = db.query(models.Ranking).filter(models.Ranking.id == ranking_id).first()
+    if not db_ranking:
+        raise HTTPException(status_code=404, detail="Ranking not found")
+
+    db.delete(db_ranking)
+    db.commit()
+    return {"detail": f"Ranking {ranking_id} deleted successfully"}
+
 
 @app.get("/rankings", response_model=List[schemas.RankingResponse])
 def get_all_rankings(db: Session = Depends(get_db)):
@@ -98,3 +178,58 @@ def get_ranking_by_id(ranking_id: int, db: Session = Depends(get_db)):
     if not ranking:
         raise HTTPException(status_code=404, detail="Ranking not found")
     return ranking
+
+@app.post("/rankings/generate", response_model=schemas.RankingResponse)
+def generate_ranking(job_id: str, candidate_id: str, db: Session = Depends(get_db)):
+    job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    candidate_dict = {
+        "skills": candidate.skills,
+        "experience": candidate.experience or [],
+        "projects": candidate.projects or [],
+    }
+    job_dict = {
+        "required_skills": job.required_skills,
+        "preferred_skills": job.preferred_skills or [],
+        "required_experience": job.required_experience or 0,
+        "description": job.description or "",
+    }
+
+    required_result = calculate_skill_match(candidate_dict["skills"], job_dict["required_skills"])
+    preferred_result = calculate_skill_match(candidate_dict["skills"], job_dict["preferred_skills"])
+    experience_result = calculate_experience_match(candidate_dict["experience"], job_dict["required_experience"])
+    tfidf_score = calculate_tfidf_similarity(candidate_dict, job_dict)
+
+    final_score = round(
+        (required_result["match_percentage"] * 0.5)
+        + (preferred_result["match_percentage"] * 0.15)
+        + (experience_result["score"] * 0.2)
+        + (tfidf_score * 0.15),
+        2
+    )
+
+    db_ranking = models.Ranking(
+        job_id=job_id,
+        candidate_id=candidate_id,
+        required_matched_skills=required_result["matched_skills"],
+        required_missing_skills=required_result["missing_skills"],
+        required_match_percentage=int(required_result["match_percentage"]),
+        preferred_matched_skills=preferred_result["matched_skills"],
+        preferred_missing_skills=preferred_result["missing_skills"],
+        preferred_match_percentage=int(preferred_result["match_percentage"]),
+        experience_score=int(experience_result["score"]),
+        candidate_experience_years=int(experience_result["candidate_experience"]),
+        required_experience_years=job_dict["required_experience"],
+        tfidf_similarity=int(tfidf_score),
+        final_score=int(final_score),
+    )
+    db.add(db_ranking)
+    db.commit()
+    db.refresh(db_ranking)
+    return db_ranking
