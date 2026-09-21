@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ml" / "matching"))
 from matcher import calculate_skill_match, calculate_experience_match, calculate_tfidf_similarity
+from security import hash_password, verify_password, create_access_token, get_current_user
 
 app = FastAPI()
 
@@ -39,7 +40,7 @@ import schemas
 from sqlalchemy.exc import IntegrityError
 
 @app.post("/jobs", response_model=schemas.JobResponse)
-def create_job(job: schemas.JobCreate, db: Session = Depends(get_db)):
+def create_job(job: schemas.JobCreate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     existing = db.query(models.Job).filter(models.Job.job_id == job.job_id).first()
     if existing:
         raise HTTPException(status_code=400, detail=f"Job with job_id '{job.job_id}' already exists")
@@ -233,3 +234,30 @@ def generate_ranking(job_id: str, candidate_id: str, db: Session = Depends(get_d
     db.commit()
     db.refresh(db_ranking)
     return db_ranking
+
+
+@app.post("/auth/signup", response_model=schemas.UserResponse)
+def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    existing = db.query(models.User).filter(models.User.email == user.email).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    new_user = models.User(
+        email=user.email,
+        hashed_password=hash_password(user.password),
+        role=user.role,
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
+
+
+@app.post("/auth/login", response_model=schemas.Token)
+def login(email: str, password: str, db: Session = Depends(get_db)):
+    user = db.query(models.User).filter(models.User.email == email).first()
+    if not user or not verify_password(password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+
+    token = create_access_token({"sub": user.email, "role": user.role})
+    return {"access_token": token, "token_type": "bearer"}
