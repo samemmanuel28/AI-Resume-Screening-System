@@ -1,0 +1,5 @@
+jobs_clean.json
+__pycache__/
+.venv/
+*.pyc
+data/jobs_clean.csv

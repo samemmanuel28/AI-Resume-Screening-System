@@ -1,0 +1,52 @@
+SKILL_ALIASES = {
+    "js": "JavaScript",
+    "java": "Java",
+    "javascript": "JavaScript",
+    "python": "Python",
+    "machine learning": "Machine Learning",
+    "artificial intelligence": "Artificial Intelligence",
+    "deep learning": "Deep Learning",
+    "nlp": "Natural Language Processing",
+    "natural language processing": "Natural Language Processing",
+    "sql": "SQL",
+    "mysql": "MySQL",
+    "postgresql": "PostgreSQL",
+    "postgres": "PostgreSQL",
+    "tensorflow": "TensorFlow",
+    "pytorch": "PyTorch",
+    "numpy": "NumPy",
+    "pandas": "Pandas",
+    "react": "React",
+    "reactjs": "React",
+    "node.js": "Node.js",
+    "nodejs": "Node.js",
+    "aws": "AWS",
+    "gcp": "Google Cloud Platform",
+    "azure": "Microsoft Azure",
+    "docker": "Docker",
+    "kubernetes": "Kubernetes",
+    "k8s": "Kubernetes",
+    "c++": "C++",
+    "c#": "C#",
+    "html": "HTML",
+    "css": "CSS",
+    "git": "Git",
+    "github": "GitHub",
+    "microsoft excel": "Excel",
+    "ms excel": "Excel",
+    "power bi": "Power BI",
+    "tableau": "Tableau",
+    "scikit-learn": "Scikit-learn",
+    "sklearn": "Scikit-learn",
+    "django": "Django",
+    "flask": "Flask",
+    "fastapi": "FastAPI",
+}
+
+# Canonical skills whose bare name is too ambiguous with normal English
+# (e.g. "Excel" as in "excel at your job", "Go" the verb, "R" as a letter).
+# These should ONLY be matched via their specific alias phrases above,
+# never by searching for the canonical name itself.
+AMBIGUOUS_BARE_NAMES = {"Excel"}
+
+MASTER_SKILLS = sorted(set(SKILL_ALIASES.values()))
