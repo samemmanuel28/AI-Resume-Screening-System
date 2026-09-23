@@ -22,9 +22,13 @@ class JobResponse(JobBase):
 class CandidateBase(BaseModel):
     candidate_id: str
     name: str
+    summary: Optional[str] = None
     skills: List[str]
+    education: Optional[List[dict]] = None
     experience: Optional[List[dict]] = None
     projects: Optional[List[dict]] = None
+    certifications: Optional[List[dict]] = None
+    
 
 class CandidateCreate(CandidateBase):
     pass

@@ -23,9 +23,13 @@ class Candidate(Base):
     id = Column(Integer, primary_key=True, index=True)
     candidate_id = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
+    summary = Column(Text)
     skills = Column(ARRAY(String), nullable=False)
+    education = Column(JSONB)
     experience = Column(JSONB)
     projects = Column(JSONB)
+    certifications = Column(JSONB)
+    
 
 
 class Ranking(Base):
