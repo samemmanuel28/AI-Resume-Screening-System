@@ -1,0 +1,695 @@
+[
+  {
+    "job_id": "3894859846",
+    "title": "Senior Software Engineer",
+    "required_skills": [
+      {
+        "raw": "React",
+        "normalized": "React"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "communication",
+        "normalized": "Communication"
+      },
+      {
+        "raw": "Typescript",
+        "normalized": "TypeScript"
+      },
+      {
+        "raw": "Redux",
+        "normalized": "Redux"
+      }
+    ],
+    "preferred_skills": [
+      {
+        "raw": "Azure",
+        "normalized": "Microsoft Azure"
+      },
+      {
+        "raw": "DevOps",
+        "normalized": "DevOps"
+      },
+      {
+        "raw": "SQL Server",
+        "normalized": "SQL Server"
+      },
+      {
+        "raw": "PostGRES",
+        "normalized": "PostgreSQL"
+      },
+      {
+        "raw": "SQL",
+        "normalized": "SQL"
+      }
+    ],
+    "required_experience": {
+      "min_years": 2,
+      "raw_text": "Experience with Hybrid/Multi-Cloud environmentsEducation and Experience B.S. degree in Computer Science, Engineering or related field, or relevant software development experience2+ years of cloud application architecture and engineering (AWS a plus) with hands-on experience in cloud automation"
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "Computer Science, Engineering",
+        "raw_text": "Experience with Hybrid/Multi-Cloud environmentsEducation and Experience B.S. degree in Computer Science, Engineering or related field, or relevant software development experience2+ years of cloud application architecture and engineering (AWS a plus) with hands-on experience in cloud automation"
+      }
+    ],
+    "description": "OnsiteThis development positions supports the business processes, both with ongoing migration to the cloud for new and existing applications. The individual who fills this position will be knowledgeable in both React front-end development as well as AWS cloud concepts such as deployments, storage, high availability, architecture, and security. This role will report to the Director/Manager of Application Development.\nResponsibilitiesImplement new features and maintain existing code using React and other standard tools in the React ecosystem.\nYour duties will include designing software solutions to meet project requirements, maintaining and refactoring existing code, writing tests, and fixing bugs.\nTroubleshoot build pipelines, design, code and deploy APIs, web applications, deployment scripts, and AWS lambda functions.\nAsked to actively participate as part of a cloud-focused development team, working on both new application development and migration of applications/processes from on-prem to the cloud.\nBe required to independently research potential solutions for existing and new issues/applications/processes.\nReview architecture or development proposals from other team members or groups and offer insight on those proposals.\nRespond quickly to any reported issues via active communication to the other team members or directly with the department reporting the issue.\nDesign and develop new custom react components to meet project requirements.\nWorking with other developers and software engineers to develop front-end and back-end architecture that’s well-structured and flexible, along with the APIs to support it.\nQualifications\nRequired:Experience with React, Typescript, Redux, Redux Toolkit, Redux-Saga, Material UIAn understanding of common programming paradigms and fundamental React principles, such as React components, hooks, and the React lifecycle\nExperience with Visual Studio Code (IDE) AWS Solutions Architect Certification\nExperience with CloudWatch logs and eventsStrongly Recommended:Experience with PythonAWS Lamba Functions, API Gateway\nExperience with Azure DevOps Repos, Pipelines, Branching repos, Pull Requests, Committing code and working with multiple developers on the same projectDBMS experience (Oracle/SQL Server/PostGRES or similar) with strong SQL knowledge, object creationAWS CDK.Nice To Have:Test patterns and practices (both unit and functional)No-SQL Database ExperiencePostgreSQL ExperienceTerraformAdditional AWS certificationsMulti-factor authentication\nExperience with Hybrid/Multi-Cloud environmentsEducation and Experience B.S. degree in Computer Science, Engineering or related field, or relevant software development experience2+ years of cloud application architecture and engineering (AWS a plus) with hands-on experience in cloud automation"
+  },
+  {
+    "job_id": "3899935012",
+    "title": "Java Developer",
+    "required_skills": [
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "Spring Boot",
+        "normalized": "Spring Boot"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "Scrum",
+        "normalized": "Scrum"
+      },
+      {
+        "raw": "unit testing",
+        "normalized": "Unit Testing"
+      }
+    ],
+    "preferred_skills": [],
+    "required_experience": {
+      "min_years": 5,
+      "raw_text": "Must-Haves:Bachelor's Degree in a related field5+ years of experienceJava SpringbootMicroservices"
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "a related field",
+        "raw_text": "Must-Haves:Bachelor's Degree in a related field5+ years of experienceJava SpringbootMicroservices"
+      }
+    ],
+    "description": "Position: Java DeveloperDuration: 6 month contract (extensions and c2h possible)Start Date: ASAPWork Authorization Required: USC/GC / NO C2CLocation: Pittsburgh PA 15222 – onsite 3 days per week\nMust-Haves:Bachelor's Degree in a related field5+ years of experienceJava SpringbootMicroservices\nExperience with Oracle DatabaseUnit testing using JUnit\nPluses:IBM MQKafkaAngularDocker + containers experience Day to Day:Insight Global is seeking strong Java Developer to join a team with one of our largest financial services clients here in Pittsburgh. This developer will be supporting the Financial Messaging team alongside an existing team of 5 developers, QA testers, DBA’s, and others. This role will include some maintenance on the current applications as well as new development for enhancements and new changes. Other day to day responsibilities will include the following:Design, develop, and maintain high-quality software solutions Java technologies, Spring Boot, and adhering to best practices and coding standards.\nWork closely with QA members to conduct automated testing, identify and address defects, and ensure the delivery of high-quality software products.\nParticipate in Agile/Scrum ceremonies, including sprint planning, daily stand-ups, sprint reviews, and retrospectives, contributing to the continuous improvement of the development process.\nPerform unit testing using JUnit\nCompensation:$70/hr to $80/hr. Exact compensation may vary based on several factors, including skills, experience, and education. Benefit packages for this role will start on the 31st day of employment and include medical, dental, and vision insurance, as well as HSA, FSA, and DCFSA account options, and 401k retirement account access with employer matching. Employees in this role are also entitled to paid sick leave and/or other paid time off as provided by applicable law."
+  },
+  {
+    "job_id": "3902834165",
+    "title": "Sr Full Stack Engineer - REMOTE (4262)",
+    "required_skills": [
+      {
+        "raw": "agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "DevOps",
+        "normalized": "DevOps"
+      },
+      {
+        "raw": "Javascript",
+        "normalized": "JavaScript"
+      },
+      {
+        "raw": "Node.js",
+        "normalized": "Node.js"
+      },
+      {
+        "raw": "TypeScript",
+        "normalized": "TypeScript"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "DynamoDB",
+        "normalized": "DynamoDB"
+      },
+      {
+        "raw": "JIRA",
+        "normalized": "Jira"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "unit testing",
+        "normalized": "Unit Testing"
+      },
+      {
+        "raw": "communication",
+        "normalized": "Communication"
+      }
+    ],
+    "preferred_skills": [
+      {
+        "raw": "Microservices",
+        "normalized": "Microservices"
+      }
+    ],
+    "required_experience": {
+      "min_years": 5,
+      "raw_text": "You have: 5+ years of experience in software development"
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "Computer Science, MIS",
+        "raw_text": "Bachelor's degree, preferably in Computer Science, MIS, or a related field OR Relevant work experienceIdeologiesAgile developmentTest driven developmentContinuous integration/deployment"
+      }
+    ],
+    "description": "Full Stack Engineer-Remote Why you want to work at Flexion: We're looking for a Full Stack Engineer with an unwavering passion for designing meaningful, easy-to-use applications. Most of the work we do is on large-scale, enterprise-wide systems (both commercial and government)-this project in particular will help with supporting and modernizing a large educational application. At Flexion (an agile software company that's been delivering excellence for over 24 years), our company culture is built on autonomy, trust, and transparency. We empower teams to remain self-sufficient and self-directed by hiring people who can solve complex problems through collaboration-this means lending a hand and flexing your multi-skilled muscles (research, content, business analysis, information architecture, etc.) as needed. Every member within a cross-functional team is a leader who takes responsibility for the entire team's success, which mirrors the company's overall low bureaucracy structure. \n\nWhat the job looks like: \n\n Collaborate with teammates to architect, design, and implement software solutions to satisfy business requirements.\nCoordinate with teammates on interdependent work streams. Comfortable working with all aspects of software development; including DevOps, quality assurance, research, and design. Ability to shift gears and jump on a critical issue along with other teams and resolve quickly. \n\nWhy we want to hire you:\n\nYou are passionate about software development and you can design small pieces as you go, while still thinking about how they fit into the whole. You welcome change as a positive thing (instead of viewing it as \"rework\") and never look at anything you deliver as \"final.\" You understand when \"good enough\" really IS good enough, without ever compromising on the overall product quality. You have: 5+ years of experience in software development\nExperience with some of the following Open Source Technologies: any of the wide assortment of front-end Javascript SPA frameworks, Node.js, CoffeeScript or TypeScript, Groovy/Grails\nExperience refactoring and modernizing existing software to reduce technical debt and increase product longevity\nExperience with cloud/server-less technologies (we're using AWS DynamoDB but open to others)\nFamiliarity with Open Source work management tools such as: JIRA, Jenkins, and Git, or similar\nProven experience working in a team setting on large scale projects\nProven experience working with Agile methodologies for delivering software\nAbility to review and understand business requirements\nAbility to review and create technical design documentation\nStrong understanding of test-driven development and testing concepts to participate in unit testing, integration testing, system testing, and load testing\nStrong understanding of enterprise-class system concepts (Deployment, Performance, Scalability, Availability, and Security)"
+  },
+  {
+    "job_id": "3904989573",
+    "title": "Sr. Staff Data Scientist",
+    "required_skills": [
+      {
+        "raw": "Leadership",
+        "normalized": "Leadership"
+      },
+      {
+        "raw": "Data Science",
+        "normalized": "Data Science"
+      },
+      {
+        "raw": "Machine Learning",
+        "normalized": "Machine Learning"
+      },
+      {
+        "raw": "deep learning",
+        "normalized": "Deep Learning"
+      },
+      {
+        "raw": "sales",
+        "normalized": "Sales"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "TensorFlow",
+        "normalized": "TensorFlow"
+      },
+      {
+        "raw": "PyTorch",
+        "normalized": "PyTorch"
+      },
+      {
+        "raw": "BigQuery",
+        "normalized": "BigQuery"
+      },
+      {
+        "raw": "Apache Spark",
+        "normalized": "Apache Spark"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Kafka",
+        "normalized": "Apache Kafka"
+      },
+      {
+        "raw": "Flask",
+        "normalized": "Flask"
+      },
+      {
+        "raw": "Microservices",
+        "normalized": "Microservices"
+      },
+      {
+        "raw": "Azure",
+        "normalized": "Microsoft Azure"
+      },
+      {
+        "raw": "Pandas",
+        "normalized": "Pandas"
+      },
+      {
+        "raw": "NumPy",
+        "normalized": "NumPy"
+      },
+      {
+        "raw": "Keras",
+        "normalized": "Keras"
+      },
+      {
+        "raw": "Matplotlib",
+        "normalized": "Matplotlib"
+      },
+      {
+        "raw": "SQL",
+        "normalized": "SQL"
+      },
+      {
+        "raw": "Big Data",
+        "normalized": "Big Data"
+      },
+      {
+        "raw": "Snowflake",
+        "normalized": "Snowflake"
+      },
+      {
+        "raw": "GCP",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "Github",
+        "normalized": "GitHub"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Jira",
+        "normalized": "Jira"
+      },
+      {
+        "raw": "NLP",
+        "normalized": "Natural Language Processing"
+      }
+    ],
+    "preferred_skills": [
+      {
+        "raw": "Redis",
+        "normalized": "Redis"
+      },
+      {
+        "raw": "Cassandra",
+        "normalized": "Cassandra"
+      }
+    ],
+    "required_experience": {
+      "min_years": 10,
+      "raw_text": "Bachelor’s Degree in Computer Science or any other related field is required Min 10 years of experience with strong foundation in data science and deep learning principles."
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "Computer Science or any other related field",
+        "raw_text": "Bachelor’s Degree in Computer Science or any other related field is required Min 10 years of experience with strong foundation in data science and deep learning principles."
+      }
+    ],
+    "description": "Role : Sr Staff Data Scientist - Technical Leadership and Initiative Driver\n\nLocation : Dallas, TX, NO REMOTE . In-office presence required\n\nOverview\n\nEmbark on a leadership role within the Blue Yonder Data Science and Machine Learning team as a Staff Data Scientist, steering our machine learning platform that processes real-time data and powers deep learning models, generating billions of predictions daily. Collaborate closely with sales, product, and engineering teams to spearhead the design and implementation of cutting-edge retail solutions.\n\nTechnical Environment\n\nOperate within a sophisticated technical landscape, utilizing Python 3.* and frameworks such as TensorFlow, PyTorch, BigQuery, Apache Beam,\n\nApache Spark, Kubeflow, Dataflow, Kubernetes, Kafka, Pub/Sub, and Flask. Our application architecture follows a scalable, resilient, reactive, event-driven\n\n, and secure multi-tenant Microservices design, hosted on Google and Azure Cloud.\n\nResponsibilities\n\nAs the Sr Staff Data Scientist, you will:\n\n Lead and mentor a team of data scientists, guiding them in the implementation of machine learning models. Collaborate with cross-functional teams to execute data enrichment, cleansing routines, and feature selection. Evaluate candidate models, select the final model, and report on test performance. Ensure proper runtime deployment of models and implement runtime monitoring for continued model stability. Drive collaboration with product, sales, and engineering teams to shape the final solution. Utilize data to understand patterns, formulate and test hypotheses, and iterate as needed. Play a key role in preparing sales materials and estimating hardware requirements. Lead client meetings, both online and onsite, to discuss new and current functionality.\n\nIf you are a seasoned data scientist with a passion for leadership, ready to guide a team in implementing impactful initiatives, we invite you to lead innovation at Blue Yonder.\n\nQualifications\n\n Bachelor’s Degree in Computer Science or any other related field is required Min 10 years of experience with strong foundation in data science and deep learning principles. Proficient in Python programming with a solid understanding of data structures. Experience with frameworks and libraries like Pandas, NumPy, Keras, TensorFlow, Jupyter, Matplotlib, etc. Expertise in a database query language, preferably SQL. Familiarity with Big Data technologies like Snowflake, Apache Beam/Spark/Flink, and Databricks. Solid experience with major cloud platforms, preferably Azure and/or GCP. Knowledge of modern software development tools and best practices, including Git, Github Actions, Jenkins, Docker, Jira, etc. Familiarity with deep learning, time series, NLP, reinforcement learning, and combinatorial optimization. Proven experience in team leadership, mentoring junior data scientists in an official or unofficial capacity. Desired knowledge of Kafka, Redis, Cassandra, etc."
+  },
+  {
+    "job_id": "3900945314",
+    "title": "Demand Forecasting Data & Statistics Manager",
+    "required_skills": [
+      {
+        "raw": "Statistics",
+        "normalized": "Statistics"
+      },
+      {
+        "raw": "data analysis",
+        "normalized": "Data Analysis"
+      },
+      {
+        "raw": "SAP",
+        "normalized": "SAP"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "problem-solving",
+        "normalized": "Problem Solving"
+      },
+      {
+        "raw": "communication",
+        "normalized": "Communication"
+      },
+      {
+        "raw": "Project management",
+        "normalized": "Project Management"
+      }
+    ],
+    "preferred_skills": [
+      {
+        "raw": "machine learning",
+        "normalized": "Machine Learning"
+      },
+      {
+        "raw": "predictive modeling",
+        "normalized": "Predictive Modeling"
+      }
+    ],
+    "required_experience": {
+      "min_years": 10,
+      "raw_text": "5+ years of experience with data analysis, preferably in supply chain functions and / or statistical forecasting.10+ years of experience conducting data analysis to generate insights."
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "economics, statistics, mathematics, or data analytics",
+        "raw_text": "Bachelor's degree in economics, statistics, mathematics, or data analytics."
+      },
+      {
+        "degree": "Master's",
+        "field": "",
+        "raw_text": "Master's degree or further education in a related field preferred."
+      }
+    ],
+    "description": "232778W-01\n\nDescription\n\nCorteva Agriscience has an exciting opportunity for a Demand Forecasting Data & Statistics Manager based in Indianapolis, Indiana.\n\nAt Corteva Agriscience, you will help us grow what's next. No matter your role, you will be part of a team that is building the future of agriculture – leading breakthroughs in the innovation and application of science and technology that will better the lives of people all over the world and fuel the progress of humankind.\n\nThe Data and Statistics Manager will play a vital role in Crop Protection's adoption and evolution of statistical forecasting. The primary responsibility of this position is to lead the execution of the statistical forecasting process with support from the Demand Forecasting Data & Statistics Analyst.\n\nThe successful candidate will drive the generation of statistical forecasts to support the monthly S&OP process and own the continuous improvement of statistical forecasting performance leveraging advanced data analysis techniques. This role will be responsible for working with the analyst and will also be expected to support the Demand Planning Process Lead in efforts to roll out and improve statistical forecasting across Crop Protection.\n\nWhat You'll Do\n\nLead execution of the statistical forecasting process within SAP IBP, from history cleansing to statistical forecast generation and analysis.\nTimely generation of statistical forecasts in SAP IBP, including successful execution of all related batch jobs and report any issues encountered.\nSupervise data and statistics analyst, with possibility to increase team size and span of control as forecasting evolves.\nSet criteria for and monitor validation of outlier correction, time series analysis and segmentation performed in SAP IBP by the Demand Forecasting Data & Statistics AnalystIdentify need for business input and facilitate discussions with the appropriate Demand Managers or other cross-functional stakeholders to gather the necessary inputs.\nGuide tuning of statistical models in SAP IBP to improve statistical forecast performance.\nDrive improvement of statistical forecast performance with prioritization based on business value.\nLead development and maintenance of robust performance reports for tracking statistical forecasting efficacy and identifying areas for improvement.\nPromptly inform the Demand Planning Process Lead of any exceptions or issues that emerge during the statistical forecast process, ensuring a timely resolution.\nIdentify SAP IBP configuration changes required to address business and/or process needs.\nAct as a liaison in the global adoption of statistical forecasting.\nMonitor trends, emerging technology, and SAP IBP enhancements for potential application to CP statistical forecasting.\nConduct trainings (refresher and onboarding) for new demand managers as needed."
+  },
+  {
+    "job_id": "3904946292",
+    "title": "Data Engineer, Senior with Security Clearance",
+    "required_skills": [
+      {
+        "raw": "machine learning",
+        "normalized": "Machine Learning"
+      },
+      {
+        "raw": "artificial intelligence",
+        "normalized": "Artificial Intelligence"
+      },
+      {
+        "raw": "big data",
+        "normalized": "Big Data"
+      },
+      {
+        "raw": "data engineering",
+        "normalized": "Data Engineering"
+      },
+      {
+        "raw": "agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "data science",
+        "normalized": "Data Science"
+      },
+      {
+        "raw": "ETL",
+        "normalized": "ETL"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "Microsoft Azure",
+        "normalized": "Microsoft Azure"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "Hadoop",
+        "normalized": "Hadoop"
+      },
+      {
+        "raw": "Kafka",
+        "normalized": "Apache Kafka"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "SQL",
+        "normalized": "SQL"
+      },
+      {
+        "raw": "Scala",
+        "normalized": "Scala"
+      },
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "NoSQL",
+        "normalized": "NoSQL"
+      },
+      {
+        "raw": "MongoDB",
+        "normalized": "MongoDB"
+      },
+      {
+        "raw": "Cassandra",
+        "normalized": "Cassandra"
+      },
+      {
+        "raw": "leadership",
+        "normalized": "Leadership"
+      },
+      {
+        "raw": "networking",
+        "normalized": "Networking"
+      }
+    ],
+    "preferred_skills": [],
+    "required_experience": {
+      "min_years": 15,
+      "raw_text": "You Have: * Experience presenting and synthesizing te chn ical information to present to non-te chn ical audiences * Experience analyzing operational data * Knowledge of command and control or spectrum management systems and capabilities * Knowledge of RF Theory and waveforms, Joint Electromagnetic"
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "",
+        "raw_text": "You Have: * 2+ years of experience in data engineering, software development, machine learning or data science * Experience with application development, including building web APIs * Experience designing, developing, operationalizing, and maintaining complex data applications at scale * Experience"
+      },
+      {
+        "degree": "Master's",
+        "field": "",
+        "raw_text": "You Have: * Experience presenting and synthesizing te chn ical information to present to non-te chn ical audiences * Experience analyzing operational data * Knowledge of command and control or spectrum management systems and capabilities * Knowledge of RF Theory and waveforms, Joint Electromagnetic"
+      }
+    ],
+    "description": "Job Number: R0189836 Data Engineer, Senior\n\nThe Opportunity: Ever-expanding technology like IoT, machine learning, and artificial intelligence means that there's more structured and unstructured data available today than ever before. As a data engineer, you know that organizing big data can yield pivotal insights when it's gathered from disparate sources. We need an experienced data engineer like you to help our clients find answers in their big data to impact important missions from - intelligence to national security. As a big data engineer at Booz Allen, you'll implement data engineering activities on some of the most mission-driven projects in the industry. You'll deploy and develop pipelines and platforms that organize and make disparate data meaningful. Here, you'll work with and guide a multi-disciplinary team of analysts, data scientists, developers, and data consumers in a fast-paced, agile environment. You'll use your experience in analytical exploration and data examination while you manage the assessment, design, building, and maintenance of scalable platforms for your clients. Work with us to use big data for good. Join us. The world can't wait. You Have: * 2+ years of experience in data engineering, software development, machine learning or data science * Experience with application development, including building web APIs * Experience designing, developing, operationalizing, and maintaining complex data applications at scale * Experience building scalable ETL and ELT workflows * Ability to develop scripts and programs for converting various types of data into usable formats and support project team to scale, monitor and operate data platforms * Experience with a public cloud, including AWS, Microsoft Azure, or Google Cloud * Experience with distributed data and computing tools, including Spark, Databricks, Hadoop, Hive, AWS EMR, or Kafka * TS/SCI clearance * Bachelor's degree Nice If You Have: * Experience with Python, SQL, Scala, or Java * Experience working on real-time data and streaming applications * Experience with NoSQL implementation, including MongoDB or Cassandra * Experience with data warehousing using\n\nStafford, VA, United States Electromagnetic Spectrum Operations Analyst with Security Clearance Stafford VA 22554 United States Employee 2024-04-17 8340_7541082 ClearanceJobs No Yes https://click.appcast.io/track/iid9l5o?cs=i8d&jg=20ym&bid=q948nGl57dNhZO5Va2AQmA==Job Number: R0189950 Electromagnetic Spectrum Operations Analyst\n\nThe Opportunity: As a defense mission professional, you ask questions others don't. You understand the nuances of complex situations. You use your skills to thi nk bigger and push further, solving complex problems. We're looking for an expert like you to create solutions for missions that keep our nation safe. Serve as an Electromagnetic Spectrum Operations ( EMSO ) Analyst to a science and te chn ology client in the information environment."
+  },
+  {
+    "job_id": "3906252261",
+    "title": "Sr. Director, Customer Engagement & Delivery",
+    "required_skills": [
+      {
+        "raw": "leadership",
+        "normalized": "Leadership"
+      },
+      {
+        "raw": "sales",
+        "normalized": "Sales"
+      },
+      {
+        "raw": "communication skills",
+        "normalized": "Communication"
+      },
+      {
+        "raw": "problem-solving",
+        "normalized": "Problem Solving"
+      }
+    ],
+    "preferred_skills": [
+      {
+        "raw": "project management",
+        "normalized": "Project Management"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "Scrum",
+        "normalized": "Scrum"
+      }
+    ],
+    "required_experience": {
+      "min_years": 15,
+      "raw_text": "Typically requires a Bachelor’s degree and a minimum of 15 years of related experience; or an advanced degree with 12+ years of experience or equivalent related work experience."
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "",
+        "raw_text": "Typically requires a Bachelor’s degree and a minimum of 15 years of related experience; or an advanced degree with 12+ years of experience or equivalent related work experience."
+      }
+    ],
+    "description": "As passionate about our people as we are about our mission.\n\nWhat We’re All About\n\nQ2 is proud of delivering our mobile banking platform and technology solutions, globally, to more than 22 million end users across our 1,300 financial institutions and fintech clients. At Q2, our mission is simple: Build strong, diverse communities by strengthening their financial institutions. We accomplish that by investing in the communities where both our customers and employees serve and live.\n\nWhat Makes Q2 Special?\n\nBeing as passionate about our people as we are about our mission. We celebrate our employees in many ways, including our “Circle of Awesomeness” award ceremony and day of employee celebration among others! We invest in the growth and development of our team members through ongoing learning opportunities, mentorship programs, internal mobility, and meaningful leadership relationships. We also know that nothing builds trust and collaboration like having fun. We hold an annual Dodgeball for Charity event at our Q2 Stadium in Austin, inviting other local companies to play, and community organizations we support to raise money and awareness together.\n\nThe Job At-A-Glance\n\nThe Q2 Premier Services team has a new career opportunity available for a Sr. Director, Customer Engagement & Delivery. This key individual will be responsible for building and leading a team of Engagement Managers who are tasked with leading, guiding, and owning multiple complex, large transformation engagements and ensuring client success, which includes ensuring business objectives and outcomes are met, overseeing the end to end successful delivery of multiple large programs, delivery of financial metrics around program portfolio and managing client relationships and escalations. In addition, this position is responsible to assist in cross-sell, up-sell, driving CSAT, SME knowledge, and best practices across the entire Consulting and Delivery practice.\n\nThe ideal candidate will have previous executive experience within Services Consulting and experience within the financial services industry. The candidate will have expertise in leading efficient global delivery teams, managed executive engagements and possess a strong consultancy acumen.\n\nThis position is a hybrid position. We are seeking candidates in Austin, TX, or a commutable distance from our office there. You will enjoy a few days working from home, and a few days in our beautiful new headquarters office.\n\nA Typical Day\n\nDriving Business Success\n\nSeamlessly orchestrate all aspects of the client's experience lifecycle from strategy alignment to management consulting including Custom Development and Delivery. Responsible for ensuring high customer satisfaction across their entire Q2 experience, engagement renewal, referencability, and Q2 contract renewal. Drive strategic alignment with customers, focused on value creation through the accomplishment of the FI's business objectives rather than incremental project delivery."
+  },
+  {
+    "job_id": "3894556895",
+    "title": "Manager, Market Strategy",
+    "required_skills": [
+      {
+        "raw": "data mining",
+        "normalized": "Data Mining"
+      },
+      {
+        "raw": "sales",
+        "normalized": "Sales"
+      },
+      {
+        "raw": "leadership",
+        "normalized": "Leadership"
+      },
+      {
+        "raw": "marketing",
+        "normalized": "Marketing"
+      },
+      {
+        "raw": "communication",
+        "normalized": "Communication"
+      },
+      {
+        "raw": "MATLAB",
+        "normalized": "MATLAB"
+      },
+      {
+        "raw": "PowerPoint",
+        "normalized": "PowerPoint"
+      },
+      {
+        "raw": "statistical analysis",
+        "normalized": "Statistics"
+      },
+      {
+        "raw": "Tableau",
+        "normalized": "Tableau"
+      },
+      {
+        "raw": "SQL",
+        "normalized": "SQL"
+      }
+    ],
+    "preferred_skills": [],
+    "required_experience": {
+      "min_years": 5,
+      "raw_text": "At least 5 years related experience and/or training."
+    },
+    "education": [
+      {
+        "degree": "Bachelor's",
+        "field": "Engineering, Business, Finance, Economics",
+        "raw_text": "Education and/or Experience: Bachelor’s Degree (B.S/B.A.) in Engineering, Business, Finance, Economics."
+      },
+      {
+        "degree": "Master's",
+        "field": "",
+        "raw_text": "Master’s degree preferred."
+      }
+    ],
+    "description": "Mitsubishi Power Americas, Inc. in Lake Mary, Florida is looking for a Market Strategy Manager. \n\n Remote work option is available, but candidate must be within the United States. \n\nSummary\n\nThe Manager, Market Strategy, will drive our Americas Power Markets Modeling and research strategy with data-driven insights. The ideal candidate will complete predictive and prescriptive analysis of power & energy markets, emerging technology and trends, competitive intelligence and provide pro-active insights/recommendations on growth strategies and improvement of business operations. Employees in this role will proactively analyze data, and present insights to improve business outcomes and support growth strategy initiatives presenting it to executives and top management. Demonstrated expertise in/or experience with complex markets and regulations governing those markets.\n\nResponsibilities include maintaining up-to-date information and research on power & energy markets, including generation technologies/ISO trends, customer need assessment, new or changing environmental regulations, competitors’ technology & business advancements, and other factors.\n\nResponsibilities\n\n ESSENTIAL DUTIES & RESPONSIBILITIES \n\n Responsible for leading modeling projects end to end and applying data mining capabilities to aggregate, validate and disseminate actionable insights around power & energy markets, target customers and competitive strategies. Manage multiple projects with overlapping timelines while ensuring excellent quality, consistency, and client support. Ability and willingness to perform research and synthesize data through development or datasets and presentations related to plant retirements and new entrants, transmission status, demand, and fuel price expectations. Support Market strategic initiatives in development of short-term and long-term fundamental points of views, resource expansion and resource cost trends. Research market trends, competitive intelligence and prepare presentations to support management approval of proposed growth plans. Analyze differing customer needs driven by market conditions (i.e. utilities, independent power producers, or project developers) and evaluate areas of opportunity for sales and services. Develop ability to analyze market price impacts due to potential market changes to renewable penetration levels, transmission infrastructure, supply / demand balance, and market rule changes. Research and analyze evolving market trends, energy market dynamics, customer use cases and present it through regular reports to aid leadership decisions and assist with the strategic allocation of resources. Assist commercial leads in the identification of target markets; prepare recommendations around key markets. Work closely with front-line Sales/Origination teams and potential customers to understand customer needs and develop transactions/product structures to meet those needs."
+  },
+  {
+    "job_id": "3891264618",
+    "title": "Regional HR Manager (Internal HR Managers Applications Only)",
+    "required_skills": [
+      {
+        "raw": "leadership",
+        "normalized": "Leadership"
+      },
+      {
+        "raw": "Microsoft Office",
+        "normalized": "Microsoft Office"
+      },
+      {
+        "raw": "PowerPoint",
+        "normalized": "PowerPoint"
+      },
+      {
+        "raw": "data analytics",
+        "normalized": "Data Analysis"
+      }
+    ],
+    "preferred_skills": [
+      {
+        "raw": "communication",
+        "normalized": "Communication"
+      },
+      {
+        "raw": "problem-solving",
+        "normalized": "Problem Solving"
+      },
+      {
+        "raw": "networking",
+        "normalized": "Networking"
+      }
+    ],
+    "required_experience": {
+      "min_years": 5,
+      "raw_text": "High school diploma and 5+ years’ experience implementing HR process in a high growth environment.1+ years’ experience leading a team."
+    },
+    "education": [
+      {
+        "degree": "High School",
+        "field": "",
+        "raw_text": "High school diploma and 5+ years’ experience implementing HR process in a high growth environment.1+ years’ experience leading a team."
+      },
+      {
+        "degree": "Bachelor's",
+        "field": "human resources, Business Administration",
+        "raw_text": "Bachelor’s degree in human resources, Business Administration or related field.7+ years’ experience.3+ years’ experience leading a team."
+      }
+    ],
+    "description": "Job Summary\n\nThe Regional HR Manager, People serves as a trusted HR advisor and leader for the NAPA People (HR) team in their assigned area or location supporting 20 – 50 locations, to implement high impact people initiatives. Reporting to the Director, People, they partner closely with leaders to develop strategic alignment and guidance on core People (HR) functions (e.g., talent acquisition, onboarding, coaching and development, performance management, succession planning, compensation, and compliance). The Regional HR Manager, People to ensure the engagement of NAPA’s growing employee workforce by leading a high-functioning team of People professionals to effectively manage all components of the employee lifecycle to drive NAPA strategic priorities.\n\nResponsibilities\n\nProactively consults with NAPA leadership to ensure short and long-term talent needs are fulfilled through effectively implementing talent acquisition, succession planning and employee retention efforts.\nRequires ambitious standards in performance management, employee coaching, discipline documentation and other employment documentation from People teammates.\nMaintains compliance with company, federal, state, and local regulations related to employment, compensation, safety, workers compensation and security.\nProvides coaching to managers on effective employee management, employee retention and employee recognition and development techniques as needed. Manages employee programs, including new hire onboarding and orientation, manager training, compliance training, process-specific training, and learning and development opportunities.\nLeads effective role out of employee impacting and employee facing People events throughout the years, Performance Management, safety, and Annual Enrollment, etc.\nEnsures accurate and up-to-date employee data within the HRIS system. Conducts data collection, reporting and analysis across teammate lifecycle for informed decision-making. Leads, develops, and empowers a team of HR professionals as they work to implement excellent HR operations. \n\nQualifications\n\nHigh school diploma and 5+ years’ experience implementing HR process in a high growth environment.1+ years’ experience leading a team.\nIntermediate proficiency with Microsoft Office applications – Outlook, Excel, Word, PowerPoint.\nFamiliarity with data analytics and reporting tools.\nProven ability to manage complex HR challenges and implement solutions in alignment with business goals. Experience with payroll administration.\nAbility to maintain confidential and sensitive information. Familiarity with laws, regulations, and guidelines, related to HR and state-to-state differences.\n\nPreferred Qualifications\n\nBachelor’s degree in human resources, Business Administration or related field.7+ years’ experience.3+ years’ experience leading a team.\nSHRM or HRCI certification (SHRM-SCP or SPHR) a plus. Workday and Kronos experience preferred."
+  },
+  {
+    "job_id": "3889237801",
+    "title": "Associate, Transaction Opinions",
+    "required_skills": [
+      {
+        "raw": "financial analysis",
+        "normalized": "Financial Analysis"
+      },
+      {
+        "raw": "Accounting",
+        "normalized": "Accounting"
+      },
+      {
+        "raw": "MS Office",
+        "normalized": "Microsoft Office"
+      },
+      {
+        "raw": "PowerPoint",
+        "normalized": "PowerPoint"
+      },
+      {
+        "raw": "communication skills",
+        "normalized": "Communication"
+      }
+    ],
+    "preferred_skills": [],
+    "required_experience": {
+      "min_years": 4,
+      "raw_text": "MBA with a concentration in Finance OR Bachelor’s in Finance or Accounting with a minimum of 4 years’ prior experience in the financial services industryEligibility for Series 79 and 63 licensesProficient in MS Office, including Excel, Word, and PowerPoint"
+    },
+    "education": [
+      {
+        "degree": "MBA",
+        "field": "Finance OR Bachelor’s in Finance or Accounting",
+        "raw_text": "MBA with a concentration in Finance OR Bachelor’s in Finance or Accounting with a minimum of 4 years’ prior experience in the financial services industryEligibility for Series 79 and 63 licensesProficient in MS Office, including Excel, Word, and PowerPoint"
+      },
+      {
+        "degree": "Bachelor's",
+        "field": "Finance or Accounting",
+        "raw_text": "MBA with a concentration in Finance OR Bachelor’s in Finance or Accounting with a minimum of 4 years’ prior experience in the financial services industryEligibility for Series 79 and 63 licensesProficient in MS Office, including Excel, Word, and PowerPoint"
+      }
+    ],
+    "description": "Our Transaction Opinions group provides independent opinions for boards of directors and special committees. Our Associates receive world-class training, outstanding benefits, strong career progression, competitive salaries and relocation assistance when applicable.\n\nDay-to-day Responsibilities\n\nDeveloping and communicating complex financial analysis in a clear, concise and relevant manner to assist and guide decision-makers in corporate finance transactionsCash flow modeling and analysis of public company and M&A trading multiplesCreating board presentations and reports summarizing the analysis and conclusions supporting the opinion being provided to the clientPerforming company, industry, market and competitor research and due diligenceEnsuring quality of client deliverables by having a strong attention to detailMentoring and developing staff - analysts and junior associatesIndividuals will be assigned a wide variety of projects and given as much responsibility as their experience and capabilities permitAssisting M&A deal teams with financial analysis and transaction execution as the need arises.\n\nEssential Traits\n\nMBA with a concentration in Finance OR Bachelor’s in Finance or Accounting with a minimum of 4 years’ prior experience in the financial services industryEligibility for Series 79 and 63 licensesProficient in MS Office, including Excel, Word, and PowerPoint\nDemonstrated experience with managing of day to day aspects of client relationships and projects\nExcellent written and verbal communication skills that help represent diverse communities\nExperience working with diverse teams\n\nAbout Kroll\n\nJoin the global leader in risk and financial advisory solutions—Kroll. With a nearly century-long legacy, we blend trusted expertise with cutting-edge technology to navigate and redefine industry complexities. As a part of One Team, One Kroll, you'll contribute to a collaborative and empowering environment, propelling your career to new heights. Ready to build, protect, restore and maximize our clients’ value? Your journey begins with Kroll.\n\nIn order to be considered for a position, you must formally apply via careers.kroll.com.\n\nKroll is committed to creating an inclusive work environment. We are proud to be an equal opportunity employer and will consider all qualified applicants regardless of gender, gender identity, race, religion, color, nationality, ethnic origin, sexual orientation, marital status, veteran status, age or disability.\n\nThe current salary range for this position is $100,000 to $200,000\n\n#efin"
+  }
+]
