@@ -91,11 +91,14 @@ def get_job_by_id(job_id: str, db: Session = Depends(get_db)):
 
 @app.post("/candidates", response_model=schemas.CandidateResponse)
 def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(get_db)):
-    db_candidate = models.Candidate(**candidate.dict())
-    db.add(db_candidate)
-    db.commit()
-    db.refresh(db_candidate)
-    return db_candidate
+        existing = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate.candidate_id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail=f"Candidate with candidate_id '{candidate.candidate_id}' already exists")
+        db_candidate = models.Candidate(**candidate.dict())
+        db.add(db_candidate)
+        db.commit()
+        db.refresh(db_candidate)
+        return db_candidate
 
 @app.put("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
 def update_candidate(candidate_id: str, candidate_update: schemas.CandidateCreate, db: Session = Depends(get_db)):
@@ -261,3 +264,44 @@ def login(email: str, password: str, db: Session = Depends(get_db)):
 
     token = create_access_token({"sub": user.email, "role": user.role})
     return {"access_token": token, "token_type": "bearer"}
+
+
+from fastapi import status
+
+@app.post("/candidates/bulk", status_code=status.HTTP_201_CREATED)
+def create_candidates_bulk(candidates: List[schemas.CandidateCreate], db: Session = Depends(get_db)):
+    # One query for all IDs already in the DB, instead of one query per candidate
+    incoming_ids = [c.candidate_id for c in candidates]
+    existing_ids = {
+        row[0]
+        for row in db.query(models.Candidate.candidate_id)
+        .filter(models.Candidate.candidate_id.in_(incoming_ids))
+        .all()
+    }
+
+    created = []
+    skipped = []
+    seen_in_batch = set()
+
+    for candidate in candidates:
+        if candidate.candidate_id in existing_ids:
+            skipped.append({"candidate_id": candidate.candidate_id, "reason": "already exists"})
+        elif candidate.candidate_id in seen_in_batch:
+            skipped.append({"candidate_id": candidate.candidate_id, "reason": "duplicate in batch"})
+        else:
+            db.add(models.Candidate(**candidate.dict()))
+            created.append(candidate.candidate_id)
+            seen_in_batch.add(candidate.candidate_id)
+
+    try:
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Batch rejected, nothing was saved: {e.orig}")
+
+    return {
+        "created_count": len(created),
+        "skipped_count": len(skipped),
+        "created": created,
+        "skipped": skipped,
+    }
