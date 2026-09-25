@@ -1,61 +1,132 @@
-import pandas as pd
+"""
+validate.py — Sanity checks on everything the team receives.
+
+Checks resumes_clean.json, jobs_final.json and the sample files:
+  - valid strict JSON (no NaN / Infinity anywhere)
+  - every record has EXACTLY the predefined labels, with the right types
+  - IDs present and unique
+  - every skill has a non-empty "raw" and "normalized"
+  - min_years is a number or null
+  - how full each label is (so gaps are visible)
+It also runs both live parsers on the sample PDFs if they exist.
+
+Exit code 0 = all good, 1 = problems found (so run_pipeline.py can stop).
+"""
+
 import json
+import os
+import random
+import sys
 
-print("=" * 50)
-print("VALIDATING resumes_clean.csv")
-print("=" * 50)
+from schema import RESUME_TEMPLATE, JOB_TEMPLATE, check_record, to_json
 
-resumes = pd.read_csv("resumes_clean.csv")
-print(f"Rows: {len(resumes)}")
-print(f"Nulls:\n{resumes.isnull().sum()}\n")
+problems = []
 
-# Check that skills_list/education_list/experience_list are valid JSON
-bad_json_count = 0
-for col in ["skills_list", "education_list", "experience_list"]:
-    for val in resumes[col]:
-        try:
-            json.loads(val)
-        except (json.JSONDecodeError, TypeError):
-            bad_json_count += 1
-print(f"Rows with broken JSON: {bad_json_count}")
 
-# Check for empty skill lists (resumes with no skills at all)
-empty_skills = resumes["skills_list"].apply(lambda x: json.loads(x) == [])
-print(f"Resumes with zero skills: {empty_skills.sum()} ({empty_skills.mean()*100:.1f}%)")
+def _reject_nan(value):
+    raise ValueError(f"invalid JSON constant: {value}")
 
-# Spot check: print 3 random rows so you can eyeball them
-print("\nSpot check (3 random resumes):")
-for _, row in resumes.sample(3, random_state=1).iterrows():
-    print(f"  City: {row['city']}, Skills: {row['skills_list'][:80]}...")
 
-print("\n" + "=" * 50)
-print("VALIDATING jobs_clean.csv")
-print("=" * 50)
+def load_strict(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f, parse_constant=_reject_nan)
 
-jobs = pd.read_csv("jobs_clean.csv")
-print(f"Rows: {len(jobs)}")
-print(f"Nulls:\n{jobs.isnull().sum()}\n")
 
-# Check job_id uniqueness
-print(f"Duplicate job_ids: {jobs['job_id'].duplicated().sum()}")
+def check_skills(record, fields, label):
+    for field in fields:
+        for skill in record[field]:
+            if not skill.get("raw") or not skill.get("normalized"):
+                problems.append(f"{label}: empty skill entry in '{field}': {skill}")
+                return
 
-# Check extracted_skills is valid JSON
-bad_json_jobs = 0
-for val in jobs["extracted_skills"]:
+
+def validate_file(path, kind):
+    if not os.path.exists(path):
+        problems.append(f"{path} is missing")
+        return
+    print(f"\n=== {path} ===")
     try:
-        json.loads(val)
-    except (json.JSONDecodeError, TypeError):
-        bad_json_jobs += 1
-print(f"Rows with broken JSON in extracted_skills: {bad_json_jobs}")
+        records = load_strict(path)
+    except ValueError as e:
+        problems.append(f"{path}: not valid strict JSON ({e})")
+        return
+    if not isinstance(records, list) or not records:
+        problems.append(f"{path}: expected a non-empty list of records")
+        return
 
-# What % of jobs got zero skills extracted (expected to be high - most jobs are non-tech)
-empty_job_skills = jobs["extracted_skills"].apply(lambda x: json.loads(x) == [])
-print(f"Jobs with zero extracted skills: {empty_job_skills.sum()} ({empty_job_skills.mean()*100:.1f}%)")
+    template = RESUME_TEMPLATE if kind == "resume" else JOB_TEMPLATE
+    id_key = "candidate_id" if kind == "resume" else "job_id"
+    skill_fields = ["skills"] if kind == "resume" else ["required_skills", "preferred_skills"]
 
-# Spot check: 3 random jobs that DO have skills, to eyeball quality
-with_skills = jobs[~empty_job_skills]
-print("\nSpot check (3 random jobs WITH extracted skills):")
-for _, row in with_skills.sample(3, random_state=1).iterrows():
-    print(f"  Title: {row['title']}, Skills: {row['extracted_skills']}")
+    bad = 0
+    for i, record in enumerate(records):
+        issues = check_record(record, kind)
+        if issues:
+            bad += 1
+            if bad <= 3:
+                problems.append(f"{path} record {i}: {issues}")
+            continue
+        check_skills(record, skill_fields, f"{path} record {i}")
+        if kind == "job":
+            years = record["required_experience"]["min_years"]
+            if years is not None and not isinstance(years, (int, float)):
+                problems.append(f"{path} record {i}: min_years is {years!r}")
+    if bad > 3:
+        problems.append(f"{path}: {bad} records with schema problems in total")
 
-print("\nValidation complete.")
+    ids = [r.get(id_key) for r in records]
+    if any(not x for x in ids):
+        problems.append(f"{path}: some records have an empty {id_key}")
+    if len(set(ids)) != len(ids):
+        problems.append(f"{path}: {len(ids) - len(set(ids))} duplicate {id_key}s")
+
+    print(f"Records: {len(records)} | schema problems: {bad}")
+    print("Filled in (non-empty) per label:")
+    for key in template:
+        if key == "required_experience":
+            filled = sum(1 for r in records if r[key]["min_years"] is not None)
+            print(f"  {key + '.min_years':28} {filled / len(records):6.1%}")
+        else:
+            filled = sum(1 for r in records if r.get(key))
+            print(f"  {key:28} {filled / len(records):6.1%}")
+
+
+def validate_parser(label, func, path, kind):
+    if not os.path.exists(path):
+        print(f"\n(skipping {label}: {path} not found)")
+        return
+    print(f"\n=== {label} on {path} ===")
+    result = func(path)
+    if result.get("error"):
+        print(f"Returned an error (handled cleanly, no crash): {result['error']}")
+        return
+    record = {k: v for k, v in result.items() if k != "error"}
+    issues = check_record(record, kind)
+    if issues:
+        problems.append(f"{label}: {issues}")
+    else:
+        print("Output matches the schema")
+
+
+def main():
+    validate_file("resumes_clean.json", "resume")
+    validate_file("jobs_final.json", "job")
+    validate_file("sample_resumes.json", "resume")
+    validate_file("sample_jobs.json", "job")
+
+    from parse_jd import parse_jd
+    from parse_resume import parse_resume
+    validate_parser("parse_resume", parse_resume, "sample_resume.pdf", "resume")
+    validate_parser("parse_jd", parse_jd, "sample_jd.pdf", "job")
+
+    print("\n" + "=" * 60)
+    if problems:
+        print(f"VALIDATION FAILED - {len(problems)} problem(s):")
+        for p in problems:
+            print("  -", p)
+        sys.exit(1)
+    print("VALIDATION PASSED - all files match the schema")
+
+
+if __name__ == "__main__":
+    main()

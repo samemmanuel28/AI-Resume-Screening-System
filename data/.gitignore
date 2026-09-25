@@ -3,3 +3,12 @@ __pycache__/
 .venv/
 *.pyc
 data/jobs_clean.csv
+jobs_clean.csv
+_old/
+parse_resume_backup.py
+push_preview_*.json
+finish_setup.py
+sample_jd.pdf
+sample_resume.pdf
+sample_resume_parsed.json
+sample_resume_2_parsed.json

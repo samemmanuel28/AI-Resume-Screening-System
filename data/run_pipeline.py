@@ -1,37 +1,54 @@
 """
-Full data pipeline for Sannidhi's part of the AI Resume Screening System.
-Run this single file to regenerate all cleaned datasets from scratch.
+run_pipeline.py — Runs the whole data pipeline in order.
 
-Order matters:
-1. dataset.py         -> downloads resumes, saves resumes_raw.csv
-2. jobs.py             -> downloads job postings, saves jobs_clean.csv (raw cleaning)
-3. clean.py            -> cleans + structures resumes, saves resumes_clean.csv
-4. skills_mapping.py   -> normalizes resume skills
-5. job_skills.py       -> extracts + normalizes skills from job descriptions
-6. validate.py         -> sanity-checks both final files
+    python run_pipeline.py                 # full run, downloads the datasets
+    python run_pipeline.py --skip-download # reuse resumes_raw.csv / jobs_clean.csv
+
+Order:
+    dataset.py      -> resumes_raw.csv            (download resumes, Hugging Face)
+    clean.py        -> resumes_clean.json / .csv  (resumes in Sam's format)
+    jobs.py         -> jobs_clean.csv             (download jobs, Kaggle; 457MB, local only)
+    build_jobs.py   -> jobs_final.json / .csv     (5,000 jobs in Sam's format, 17MB)
+    make_samples.py -> sample_resumes.json, sample_jobs.json (10 each, for testing)
+    validate.py     -> checks everything; stops the pipeline if something is wrong
+
+The live parsers (parse_resume.py, parse_jd.py) are not part of this batch run;
+the backend calls them per upload.
 """
 
+import os
 import subprocess
 import sys
+import time
 
 STEPS = [
-    ("dataset.py", "Downloading resumes dataset"),
-    ("jobs.py", "Downloading and cleaning job postings"),
-    ("clean.py", "Cleaning and structuring resumes"),
-    ("skills_mapping.py", "Normalizing resume skills"),
-    ("job_skills.py", "Extracting and normalizing job skills"),
-    ("validate.py", "Validating final datasets"),
+    ("dataset.py", "resumes_raw.csv"),
+    ("clean.py", None),
+    ("jobs.py", "jobs_clean.csv"),
+    ("build_jobs.py", None),
+    ("make_samples.py", None),
+    ("validate.py", None),
 ]
 
-for script, description in STEPS:
-    print("\n" + "=" * 60)
-    print(f"STEP: {description} ({script})")
-    print("=" * 60)
-    result = subprocess.run([sys.executable, script])
-    if result.returncode != 0:
-        print(f"\n❌ Pipeline stopped: {script} failed.")
-        sys.exit(1)
 
-print("\n" + "=" * 60)
-print("✅ Pipeline complete. Final files: resumes_clean.csv, jobs_clean.csv")
-print("=" * 60)
+def main():
+    skip_download = "--skip-download" in sys.argv
+    total_start = time.time()
+
+    for script, download_output in STEPS:
+        if skip_download and download_output and os.path.exists(download_output):
+            print(f"\n>>> Skipping {script} ({download_output} already exists)")
+            continue
+        print(f"\n>>> Running {script} ...")
+        start = time.time()
+        result = subprocess.run([sys.executable, script])
+        if result.returncode != 0:
+            print(f"\n!!! {script} failed (exit code {result.returncode}). Pipeline stopped.")
+            sys.exit(result.returncode)
+        print(f">>> {script} finished in {time.time() - start:.0f}s")
+
+    print(f"\nPipeline complete in {(time.time() - total_start) / 60:.1f} min")
+
+
+if __name__ == "__main__":
+    main()
