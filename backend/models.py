@@ -1,6 +1,10 @@
-from sqlalchemy import Column, Integer, String, Text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import Column, Integer, String, Text, Float, DateTime, UniqueConstraint
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.sql import func
 from database import Base
+
+
+# ---------- Cleaned data from Sannidhi's pipeline, stored exactly as she sends it ----------
 
 class Job(Base):
     __tablename__ = "jobs"
@@ -8,14 +12,12 @@ class Job(Base):
     id = Column(Integer, primary_key=True, index=True)
     job_id = Column(String, unique=True, index=True, nullable=False)
     title = Column(String, nullable=False)
-    required_skills = Column(ARRAY(String), nullable=False)
-    preferred_skills = Column(ARRAY(String))
-    required_experience = Column(Integer)
-    education = Column(ARRAY(String))
+    required_skills = Column(JSONB, nullable=False)   # [{"raw": "PostGRES", "normalized": "PostgreSQL"}, ...]
+    preferred_skills = Column(JSONB)                  # same shape as required_skills
+    required_experience = Column(JSONB)               # {"min_years": 2 or null, "raw_text": "..."}
+    education = Column(JSONB)                         # [{"degree", "field", "raw_text"}, ...]
     description = Column(Text)
 
-
-from sqlalchemy.dialects.postgresql import JSONB
 
 class Candidate(Base):
     __tablename__ = "candidates"
@@ -24,36 +26,43 @@ class Candidate(Base):
     candidate_id = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
     summary = Column(Text)
-    skills = Column(ARRAY(String), nullable=False)
+    skills = Column(JSONB, nullable=False)            # [{"raw": "Azure", "normalized": "Microsoft Azure"}, ...]
     education = Column(JSONB)
     experience = Column(JSONB)
     projects = Column(JSONB)
     certifications = Column(JSONB)
-    
 
+
+# ---------- Output of Sam's run_resume_screening(), one row per (job, candidate) ----------
+# rank and candidate_name are NOT stored: rank is computed when results are read
+# (it changes as more candidates are scored) and the name comes from the candidates table.
 
 class Ranking(Base):
     __tablename__ = "rankings"
+    __table_args__ = (
+        UniqueConstraint("job_id", "candidate_id", name="uq_ranking_job_candidate"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     job_id = Column(String, nullable=False, index=True)
     candidate_id = Column(String, nullable=False, index=True)
 
-    required_matched_skills = Column(ARRAY(String))
-    required_missing_skills = Column(ARRAY(String))
-    required_match_percentage = Column(Integer)
+    overall_score = Column(Float, nullable=False, index=True)
+    score_breakdown = Column(JSONB)                   # required_skills, preferred_skills, experience, education, tfidf, semantic
 
-    preferred_matched_skills = Column(ARRAY(String))
-    preferred_missing_skills = Column(ARRAY(String))
-    preferred_match_percentage = Column(Integer)
+    matched_required_skills = Column(ARRAY(String))
+    missing_required_skills = Column(ARRAY(String))
+    matched_preferred_skills = Column(ARRAY(String))
+    missing_preferred_skills = Column(ARRAY(String))
 
-    experience_score = Column(Integer)
-    candidate_experience_years = Column(Integer)
-    required_experience_years = Column(Integer)
+    candidate_experience = Column(Float)
+    required_experience = Column(Float)
 
-    tfidf_similarity = Column(Integer)
+    explanation = Column(JSONB)                       # strengths, skill_gaps, matched/missing lists
 
-    final_score = Column(Integer)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
 
 class User(Base):
     __tablename__ = "users"
