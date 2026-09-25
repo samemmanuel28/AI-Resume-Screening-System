@@ -438,12 +438,15 @@ from fastapi import UploadFile, File, Form
 # Where the backend looks for parse_resume_text(text) and parse_jd_text(text).
 # If her file is somewhere else, only these two settings change.
 CLEANING_DIR = Path(__file__).resolve().parent.parent / "data"   # folder, relative to the repo root
-CLEANING_MODULE = "parser"                                       # file name without .py -> data/parser.py
+RESUME_MODULE = "parse_resume"                                   # data/parse_resume.py
+JD_MODULE = "parse_jd"                                           # data/parse_jd.py
 
 sys.path.append(str(CLEANING_DIR))
 try:
-    _cleaning = importlib.import_module(CLEANING_MODULE)
-    CLEANERS = {"resume": _cleaning.parse_resume_text, "job": _cleaning.parse_jd_text}
+    CLEANERS = {
+        "resume": importlib.import_module(RESUME_MODULE).parse_resume_text,
+        "job": importlib.import_module(JD_MODULE).parse_jd_text,
+    }
     CLEANING_IMPORT_ERROR = None
 except Exception as e:
     # The rest of the API keeps working; uploads just stay pending until this is fixed.
