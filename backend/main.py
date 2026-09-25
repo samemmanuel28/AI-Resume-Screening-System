@@ -141,24 +141,35 @@ def create_job(job: schemas.JobCreate, db: Session = Depends(get_db), current_us
 
 
 @app.post("/jobs/bulk", status_code=status.HTTP_201_CREATED)
-def create_jobs_bulk(jobs: List[schemas.JobCreate], db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    incoming_ids = [j.job_id for j in jobs]
-    existing_ids = {
-        row[0] for row in db.query(models.Job.job_id).filter(models.Job.job_id.in_(incoming_ids)).all()
+def create_jobs_bulk(jobs: List[schemas.JobCreate], update_existing: bool = False,
+                       db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Insert many records at once. Existing IDs are skipped, or overwritten with ?update_existing=true
+    (useful after the parser improves). Updated records keep their old rankings until the job is re-ranked."""
+    incoming_ids = [x.job_id for x in jobs]
+    existing = {
+        row.job_id: row
+        for row in db.query(models.Job).filter(models.Job.job_id.in_(incoming_ids)).all()
     }
 
-    created, skipped, seen_in_batch = [], [], set()
+    created, updated, skipped, seen_in_batch = [], [], [], set()
     for job in jobs:
+        record_id = job.job_id
         if job.error:
-            skipped.append({"job_id": job.job_id, "reason": f"parser error: {job.error}"})
-        elif job.job_id in existing_ids:
-            skipped.append({"job_id": job.job_id, "reason": "already exists"})
-        elif job.job_id in seen_in_batch:
-            skipped.append({"job_id": job.job_id, "reason": "duplicate in batch"})
+            skipped.append({"job_id": record_id, "reason": f"parser error: {job.error}"})
+        elif record_id in seen_in_batch:
+            skipped.append({"job_id": record_id, "reason": "duplicate in batch"})
+        elif record_id in existing:
+            if update_existing:
+                for field, value in cleaned_data(job).items():
+                    setattr(existing[record_id], field, value)
+                updated.append(record_id)
+                seen_in_batch.add(record_id)
+            else:
+                skipped.append({"job_id": record_id, "reason": "already exists"})
         else:
             db.add(models.Job(**cleaned_data(job)))
-            created.append(job.job_id)
-            seen_in_batch.add(job.job_id)
+            created.append(record_id)
+            seen_in_batch.add(record_id)
 
     try:
         db.commit()
@@ -166,7 +177,14 @@ def create_jobs_bulk(jobs: List[schemas.JobCreate], db: Session = Depends(get_db
         db.rollback()
         raise HTTPException(status_code=400, detail=f"Batch rejected, nothing was saved: {e.orig}")
 
-    return {"created_count": len(created), "skipped_count": len(skipped), "created": created, "skipped": skipped}
+    return {
+        "created_count": len(created),
+        "updated_count": len(updated),
+        "skipped_count": len(skipped),
+        "created": created,
+        "updated": updated,
+        "skipped": skipped,
+    }
 
 
 @app.get("/jobs", response_model=List[schemas.JobResponse])
@@ -225,24 +243,35 @@ def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(g
 
 
 @app.post("/candidates/bulk", status_code=status.HTTP_201_CREATED)
-def create_candidates_bulk(candidates: List[schemas.CandidateCreate], db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    incoming_ids = [c.candidate_id for c in candidates]
-    existing_ids = {
-        row[0] for row in db.query(models.Candidate.candidate_id).filter(models.Candidate.candidate_id.in_(incoming_ids)).all()
+def create_candidates_bulk(candidates: List[schemas.CandidateCreate], update_existing: bool = False,
+                       db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Insert many records at once. Existing IDs are skipped, or overwritten with ?update_existing=true
+    (useful after the parser improves). Updated records keep their old rankings until the job is re-ranked."""
+    incoming_ids = [x.candidate_id for x in candidates]
+    existing = {
+        row.candidate_id: row
+        for row in db.query(models.Candidate).filter(models.Candidate.candidate_id.in_(incoming_ids)).all()
     }
 
-    created, skipped, seen_in_batch = [], [], set()
+    created, updated, skipped, seen_in_batch = [], [], [], set()
     for candidate in candidates:
+        record_id = candidate.candidate_id
         if candidate.error:
-            skipped.append({"candidate_id": candidate.candidate_id, "reason": f"parser error: {candidate.error}"})
-        elif candidate.candidate_id in existing_ids:
-            skipped.append({"candidate_id": candidate.candidate_id, "reason": "already exists"})
-        elif candidate.candidate_id in seen_in_batch:
-            skipped.append({"candidate_id": candidate.candidate_id, "reason": "duplicate in batch"})
+            skipped.append({"candidate_id": record_id, "reason": f"parser error: {candidate.error}"})
+        elif record_id in seen_in_batch:
+            skipped.append({"candidate_id": record_id, "reason": "duplicate in batch"})
+        elif record_id in existing:
+            if update_existing:
+                for field, value in cleaned_data(candidate).items():
+                    setattr(existing[record_id], field, value)
+                updated.append(record_id)
+                seen_in_batch.add(record_id)
+            else:
+                skipped.append({"candidate_id": record_id, "reason": "already exists"})
         else:
             db.add(models.Candidate(**cleaned_data(candidate)))
-            created.append(candidate.candidate_id)
-            seen_in_batch.add(candidate.candidate_id)
+            created.append(record_id)
+            seen_in_batch.add(record_id)
 
     try:
         db.commit()
@@ -250,7 +279,14 @@ def create_candidates_bulk(candidates: List[schemas.CandidateCreate], db: Sessio
         db.rollback()
         raise HTTPException(status_code=400, detail=f"Batch rejected, nothing was saved: {e.orig}")
 
-    return {"created_count": len(created), "skipped_count": len(skipped), "created": created, "skipped": skipped}
+    return {
+        "created_count": len(created),
+        "updated_count": len(updated),
+        "skipped_count": len(skipped),
+        "created": created,
+        "updated": updated,
+        "skipped": skipped,
+    }
 
 
 @app.get("/candidates", response_model=List[schemas.CandidateResponse])
@@ -383,3 +419,209 @@ def login(email: str, password: str, db: Session = Depends(get_db)):
 
     token = create_access_token({"sub": user.email, "role": user.role})
     return {"access_token": token, "token_type": "bearer"}
+
+
+
+
+# ======================================================================
+# Raw uploads: frontend -> backend -> Sannidhi's cleaning -> candidates / jobs
+# ======================================================================
+
+import io
+import uuid
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import UploadFile, File, Form
+
+# ---------- Sannidhi's cleaning functions ----------
+# Where the backend looks for parse_resume_text(text) and parse_jd_text(text).
+# If her file is somewhere else, only these two settings change.
+CLEANING_DIR = Path(__file__).resolve().parent.parent / "data"   # folder, relative to the repo root
+CLEANING_MODULE = "parser"                                       # file name without .py -> data/parser.py
+
+sys.path.append(str(CLEANING_DIR))
+try:
+    _cleaning = importlib.import_module(CLEANING_MODULE)
+    CLEANERS = {"resume": _cleaning.parse_resume_text, "job": _cleaning.parse_jd_text}
+    CLEANING_IMPORT_ERROR = None
+except Exception as e:
+    # The rest of the API keeps working; uploads just stay pending until this is fixed.
+    CLEANERS = None
+    CLEANING_IMPORT_ERROR = f"{type(e).__name__}: {e}"
+
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024   # 5 MB
+
+
+@app.get("/health/cleaning")
+def cleaning_health():
+    return {"cleaning_pipeline": "loaded" if CLEANERS else f"not available ({CLEANING_IMPORT_ERROR})"}
+
+
+def extract_pdf_text(data: bytes) -> str:
+    """Pull the text out of a PDF. Returns "" for scanned/image-only PDFs."""
+    import pdfplumber   # imported here so a pdfplumber problem only affects PDF uploads, not the whole API
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        return "\n".join((page.extract_text() or "") for page in pdf.pages).strip()
+
+
+async def read_pdf_upload(file: UploadFile) -> str:
+    data = await file.read()
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="File is too large (max 5 MB)")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(status_code=400, detail="Please upload a PDF file")
+    try:
+        return extract_pdf_text(data)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Could not read this PDF")
+
+
+def mark_failed(upload: models.Upload, message: str) -> None:
+    upload.status = "failed"
+    upload.error = message
+    upload.processed_at = datetime.now(timezone.utc)
+
+
+def clean_upload(db: Session, upload: models.Upload) -> None:
+    """Run Sannidhi's cleaning on one upload and store the result.
+    Success -> saved into candidates / jobs, upload marked processed and linked.
+    Failure -> upload marked failed with the reason. Does not commit."""
+    if not upload.raw_text:
+        mark_failed(upload, "No extractable text. Please upload a text-based PDF or paste the job description.")
+        return
+    if CLEANERS is None:
+        return   # cleaning code not available: leave it pending, POST /uploads/process picks it up later
+
+    try:
+        result = CLEANERS[upload.upload_type](upload.raw_text)
+    except Exception as e:
+        mark_failed(upload, f"Cleaning failed: {e}")
+        return
+
+    if result.get("error"):
+        mark_failed(upload, str(result["error"]))
+        return
+
+    try:
+        if upload.upload_type == "resume":
+            cleaned = schemas.CandidateCreate.model_validate(result)
+            existing = db.query(models.Candidate).filter(models.Candidate.candidate_id == cleaned.candidate_id).first()
+            if existing:   # same resume uploaded again: refresh it with the latest cleaning
+                for field, value in cleaned.model_dump(exclude={"error"}).items():
+                    setattr(existing, field, value)
+            else:
+                db.add(models.Candidate(**cleaned.model_dump(exclude={"error"})))
+            upload.candidate_id = cleaned.candidate_id
+        else:
+            cleaned = schemas.JobCreate.model_validate(result)
+            existing = db.query(models.Job).filter(models.Job.job_id == cleaned.job_id).first()
+            if existing:
+                for field, value in cleaned.model_dump(exclude={"error"}).items():
+                    setattr(existing, field, value)
+            else:
+                db.add(models.Job(**cleaned.model_dump(exclude={"error"})))
+            upload.job_id = cleaned.job_id
+    except ValidationError as e:
+        mark_failed(upload, f"Cleaned data doesn't match the expected format: {e}")
+        return
+
+    upload.status = "processed"
+    upload.error = None
+    upload.processed_at = datetime.now(timezone.utc)
+
+
+def save_and_clean(db: Session, upload_type: str, raw_text: str, filename: Optional[str] = None,
+                   applied_job_id: Optional[str] = None) -> models.Upload:
+    # 1. Store the raw upload first, so it's kept even if cleaning fails
+    upload = models.Upload(
+        upload_id=f"UPL-{uuid.uuid4().hex[:12].upper()}",
+        upload_type=upload_type,
+        filename=filename,
+        raw_text=raw_text,
+        applied_job_id=applied_job_id,
+    )
+    db.add(upload)
+    db.commit()
+
+    # 2. Clean it straight away and store the cleaned record
+    clean_upload(db, upload)
+    db.commit()
+    db.refresh(upload)
+    return upload
+
+
+# ---------- Frontend (Chinmay) ----------
+
+@app.post("/uploads/resume", response_model=schemas.UploadStatus, status_code=status.HTTP_201_CREATED)
+async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Form(None),
+                        db: Session = Depends(get_db)):
+    """A candidate uploads their resume PDF, optionally for a specific job. No login needed.
+    The response already says whether cleaning succeeded (processed) or why it failed."""
+    if job_id and not db.query(models.Job).filter(models.Job.job_id == job_id).first():
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    raw_text = await read_pdf_upload(file)
+    return save_and_clean(db, "resume", raw_text, filename=file.filename, applied_job_id=job_id)
+
+
+@app.post("/uploads/job", response_model=schemas.UploadStatus, status_code=status.HTTP_201_CREATED)
+async def upload_job(file: Optional[UploadFile] = File(None), text: Optional[str] = Form(None),
+                     db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """A recruiter uploads a JD as a PDF or pastes it as text. Login required."""
+    if file is not None and file.filename:
+        raw_text = await read_pdf_upload(file)
+        filename = file.filename
+    elif text and text.strip():
+        raw_text = text.strip()
+        filename = None
+    else:
+        raise HTTPException(status_code=400, detail="Upload a PDF or paste the job description text")
+
+    return save_and_clean(db, "job", raw_text, filename=filename)
+
+
+@app.get("/uploads/{upload_id}", response_model=schemas.UploadStatus)
+def get_upload_status(upload_id: str, db: Session = Depends(get_db)):
+    upload = db.query(models.Upload).filter(models.Upload.upload_id == upload_id).first()
+    if not upload:
+        raise HTTPException(status_code=404, detail="Upload not found")
+    return upload
+
+
+# ---------- Maintenance ----------
+
+@app.get("/uploads", response_model=List[schemas.UploadStatus])
+def list_uploads(upload_type: Optional[str] = None, upload_status: Optional[str] = None,
+                 skip: int = 0, limit: int = 50,
+                 db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """All uploads, newest first. Filter with ?upload_type=resume|job and ?upload_status=pending|processed|failed."""
+    query = db.query(models.Upload)
+    if upload_type:
+        query = query.filter(models.Upload.upload_type == upload_type)
+    if upload_status:
+        query = query.filter(models.Upload.status == upload_status)
+    return query.order_by(models.Upload.created_at.desc(), models.Upload.id.desc()).offset(skip).limit(limit).all()
+
+
+@app.post("/uploads/process")
+def process_uploads(upload_type: Optional[str] = None, include_failed: bool = False, limit: int = 100,
+                    db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Re-run cleaning on stored raw uploads: pending ones (e.g. the cleaning code was unavailable),
+    plus failed ones with ?include_failed=true (e.g. after the parser was improved)."""
+    if CLEANERS is None:
+        raise HTTPException(status_code=503, detail=f"Cleaning pipeline not available: {CLEANING_IMPORT_ERROR}")
+
+    statuses = ["pending", "failed"] if include_failed else ["pending"]
+    query = db.query(models.Upload).filter(models.Upload.status.in_(statuses))
+    if upload_type:
+        query = query.filter(models.Upload.upload_type == upload_type)
+    uploads = query.order_by(models.Upload.created_at).limit(limit).all()
+
+    counts = {"processed": 0, "failed": 0}
+    for upload in uploads:
+        clean_upload(db, upload)
+        db.commit()
+        counts[upload.status] = counts.get(upload.status, 0) + 1
+
+    return {"checked": len(uploads), **counts}

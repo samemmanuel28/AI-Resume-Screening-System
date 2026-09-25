@@ -127,3 +127,39 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+
+
+
+# ---------- Raw uploads ----------
+
+from datetime import datetime
+
+
+class UploadStatus(BaseModel):
+    """What the frontend sees about an upload (no raw text)."""
+    upload_id: str
+    upload_type: str
+    filename: Optional[str] = None
+    status: str
+    error: Optional[str] = None
+    applied_job_id: Optional[str] = None
+    candidate_id: Optional[str] = None
+    job_id: Optional[str] = None
+    created_at: datetime
+    processed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PendingUpload(BaseModel):
+    """What Sannidhi's cleaning script receives."""
+    upload_id: str
+    upload_type: str
+    filename: Optional[str] = None
+    raw_text: str
+    applied_job_id: Optional[str] = None
+
+    class Config:
+        from_attributes = True
