@@ -56,7 +56,11 @@ def calculate_skill_match(candidate_skills, job_skills):
     }
 
 
+
 def calculate_total_experience(candidate_experience):
+    import re
+    from datetime import date, datetime
+
     intervals = []
 
     for experience in candidate_experience:
@@ -67,28 +71,45 @@ def calculate_total_experience(candidate_experience):
             duration
         )
 
-        if len(dates) != 2:
+        if not dates:
             continue
 
-        start_date = datetime.strptime(
-            dates[0],
-            "%Y-%m-%d"
-        )
+        try:
+            start_date = datetime.strptime(
+                dates[0], "%Y-%m-%d"
+            ).date()
 
-        end_date = datetime.strptime(
-            dates[1],
-            "%Y-%m-%d"
-        )
+            if len(dates) >= 2:
+                end_date = datetime.strptime(
+                    dates[1], "%Y-%m-%d"
+                ).date()
 
-        intervals.append(
-            (start_date, end_date)
-        )
+            elif re.search(
+                r"\b(present|current)\b",
+                duration,
+                re.IGNORECASE
+            ):
+                end_date = date.today()
+
+            else:
+                continue
+
+        except ValueError:
+            continue
+
+        if start_date > date.today():
+            continue
+
+        if end_date < start_date:
+            continue
+
+        end_date = min(end_date, date.today())
+        intervals.append((start_date, end_date))
 
     if not intervals:
         return 0.0
 
     intervals.sort(key=lambda interval: interval[0])
-
     merged_intervals = [intervals[0]]
 
     for start_date, end_date in intervals[1:]:
@@ -111,6 +132,7 @@ def calculate_total_experience(candidate_experience):
     )
 
     return total_days / 365.25
+
 
 
 def calculate_experience_match(
@@ -228,71 +250,152 @@ def calculate_experience_match(
     }
 
 
+
+
 def calculate_education_score(candidate, job):
-    candidate_education = candidate.get(
-        "education",
-        []
-    )
+    """Score education while recognizing explicit experience alternatives."""
+    import re
 
-    required_education = job.get(
-        "education",
-        []
-    )
+    candidate_education = candidate.get("education", []) or []
+    requirements = job.get("education", []) or []
+    candidate_experience = candidate.get("experience", []) or []
 
-    if not required_education:
+    if not requirements:
         return 100.0
 
-    candidate_values = []
+    def normalize(value):
+        value = str(value or "").lower().strip()
+        value = re.sub(r"[^a-z0-9 ]+", " ", value)
+        return " ".join(value.split())
 
-    for education in candidate_education:
-        degree = education.get(
-            "degree",
-            ""
+    def normalize_degree(value):
+        value = re.sub(r"[^a-z0-9]+", "", str(value or "").lower())
+
+        aliases = {
+            "bachelor": "bachelor",
+            "bachelors": "bachelor",
+            "bsc": "bachelor",
+            "bachelorofscience": "bachelor",
+            "ba": "bachelor",
+            "be": "bachelor",
+            "beng": "bachelor",
+            "btech": "bachelor",
+            "bs": "bachelor",
+            "master": "master",
+            "masters": "master",
+            "msc": "master",
+            "masterofscience": "master",
+            "ma": "master",
+            "mba": "master",
+            "mtech": "master",
+            "meng": "master",
+            "ms": "master",
+            "phd": "doctorate",
+            "doctorate": "doctorate",
+        }
+        return aliases.get(value, value)
+
+    def has_relevant_software_experience():
+        relevant_terms = (
+            "software development",
+            "software developer",
+            "software engineer",
+            "application development",
+            "application developer",
+            "java developer",
+            "web developer",
+            "backend developer",
+            "frontend developer",
+            "full stack developer",
+            "api development",
+            "microservices",
         )
 
-        field = education.get(
-            "field",
-            ""
-        )
-
-        candidate_values.append(
-            degree.lower()
-        )
-
-        candidate_values.append(
-            field.lower()
-        )
-
-    matched = 0
-
-    for requirement in required_education:
-        degree = requirement.get(
-            "degree",
-            ""
-        ).lower()
-
-        field = requirement.get(
-            "field",
-            ""
-        ).lower()
-
-        requirement_text = (
-            degree + " " + field
-        )
-
-        if any(
-            value and (
-                value in requirement_text
-                or requirement_text in value
+        for experience in candidate_experience:
+            text = normalize(
+                " ".join([
+                    str(experience.get("title", "")),
+                    str(experience.get("description", "")),
+                    str(experience.get("raw_text", "")),
+                ])
             )
-            for value in candidate_values
-        ):
-            matched += 1
+            if any(term in text for term in relevant_terms):
+                return True
 
-    return round(
-        (matched / len(required_education)) * 100,
-        2
+        return False
+
+    def matches_requirement(education, requirement):
+        candidate_degree = normalize_degree(education.get("degree", ""))
+        required_degree = normalize_degree(requirement.get("degree", ""))
+
+        candidate_field = normalize(education.get("field", ""))
+        required_field = normalize(requirement.get("field", ""))
+
+        degree_matches = (
+            not required_degree
+            or (
+                candidate_degree
+                and candidate_degree == required_degree
+            )
+        )
+
+        field_options = [
+            normalize(option)
+            for option in re.split(
+                r",|\bor\b",
+                str(requirement.get("field", ""))
+            )
+            if normalize(option)
+        ]
+
+        field_matches = (
+            not required_field
+            or (
+                candidate_field
+                and any(
+                    candidate_field == option
+                    or candidate_field in option
+                    or option in candidate_field
+                    for option in field_options
+                )
+            )
+        )
+
+        # A direct degree-and-field match satisfies the requirement.
+        if degree_matches and field_matches:
+            return True
+
+        # Only use the experience alternative when the job text
+        # explicitly states that relevant software experience is an option.
+        raw_text = normalize(requirement.get("raw_text", ""))
+        has_experience_alternative = (
+            "or relevant software development experience" in raw_text
+            or "or equivalent software development experience" in raw_text
+            or "relevant software development experience instead of" in raw_text
+        )
+
+        return (
+            has_experience_alternative
+            and has_relevant_software_experience()
+        )
+
+    matched = sum(
+        1
+        for requirement in requirements
+        if any(
+            matches_requirement(education, requirement)
+            for education in candidate_education
+        )
+        or (
+            "or relevant software development experience"
+            in normalize(requirement.get("raw_text", ""))
+            and has_relevant_software_experience()
+        )
     )
+
+    return round(matched / len(requirements) * 100, 2)
+
+
 
 
 def calculate_tfidf_similarity(candidate, job):
