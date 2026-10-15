@@ -37,3 +37,4 @@ pdfplumber
 python-multipart
 pandas
 tqdm
+pytest
