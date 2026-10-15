@@ -1,3 +1,6 @@
+from unittest import result
+
+
 def generate_explanation(result):
     score_breakdown = result["score_breakdown"]
 
@@ -32,25 +35,30 @@ def generate_explanation(result):
             + ", ".join(matched_preferred)
         )
 
-    if result["candidate_experience"] >= result[
-        "required_experience"
-    ]:
-        strengths.append(
-            "Meets the required experience "
-            f"of {result['required_experience']} years"
-        )
+    
+    required_years = result["required_experience"]
+    candidate_years = result["candidate_experience"]
 
-    if score_breakdown["semantic_similarity"] >= 50:
-        strengths.append(
-            "Good semantic similarity "
-            f"({score_breakdown['semantic_similarity']}%)"
-        )
+    if (
+        required_years > 0
+        and candidate_years >= required_years
+    ):
+            strengths.append(
+                "Meets the required total years of experience"
+            )
 
-    if score_breakdown["tfidf_similarity"] >= 50:
-        strengths.append(
-            "Good keyword similarity "
-            f"({score_breakdown['tfidf_similarity']}%)"
-        )
+
+    
+    strengths.append(
+        "Semantic similarity score: "
+        f"{score_breakdown['semantic_similarity']}%"
+    )
+
+    strengths.append(
+        "TF-IDF similarity score: "
+        f"{score_breakdown['tfidf_similarity']}%"
+    )
+
 
     skill_gaps.extend(
         missing_required

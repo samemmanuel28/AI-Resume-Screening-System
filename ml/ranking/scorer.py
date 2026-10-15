@@ -6,6 +6,22 @@ def calculate_overall_score(
     tfidf_score,
     semantic_score
 ):
+    
+    scores = {
+        "required_skill_score": required_skill_score,
+        "preferred_skill_score": preferred_skill_score,
+        "experience_score": experience_score,
+        "education_score": education_score,
+        "tfidf_score": tfidf_score,
+        "semantic_score": semantic_score,
+    }
+
+    for name, value in scores.items():
+        if not 0 <= value <= 100:
+            raise ValueError(
+                f"{name} must be between 0 and 100; got {value}"
+            )
+
     overall_score = (
         required_skill_score * 0.30
         + semantic_score * 0.25
