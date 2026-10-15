@@ -23,14 +23,18 @@ ML_PIPELINE_DIR = Path(__file__).resolve().parent.parent / "ml"   # folder, rela
 ML_PIPELINE_MODULE = "pipeline"                                   # file name without .py -> ml/pipeline.py
 
 sys.path.append(str(ML_PIPELINE_DIR))
-try:
-    run_resume_screening = importlib.import_module(ML_PIPELINE_MODULE).run_resume_screening
-    PIPELINE_IMPORT_ERROR = None
-except Exception as e:
-    # The rest of the API keeps working even if the ML code is missing or broken;
-    # only the ranking endpoint reports the problem.
-    run_resume_screening = None
-    PIPELINE_IMPORT_ERROR = f"{type(e).__name__}: {e}"
+_pipeline = {"fn": None, "error": "not loaded yet (loads on the first ranking request)"}
+
+
+def get_ranking_function():
+    """Import Sam's pipeline on first use instead of at startup, so the API starts within the memory limit."""
+    if _pipeline["fn"] is None:
+        try:
+            _pipeline["fn"] = importlib.import_module(ML_PIPELINE_MODULE).run_resume_screening
+            _pipeline["error"] = None
+        except Exception as e:
+            _pipeline["error"] = f"{type(e).__name__}: {e}"
+    return _pipeline["fn"]
 
 
 app = FastAPI(title="AI Resume Screening API")
@@ -110,7 +114,7 @@ def read_root():
 def health_check():
     return {
         "status": "ok",
-        "ml_pipeline": "loaded" if run_resume_screening else f"not available ({PIPELINE_IMPORT_ERROR})",
+        "ml_pipeline": "loaded" if _pipeline["fn"] else _pipeline["error"],
     }
 
 
@@ -344,8 +348,9 @@ def rank_candidates_for_job(job_id: str, request: schemas.RankRequest = schemas.
     if not candidates:
         raise HTTPException(status_code=404, detail="No candidates found to rank")
 
+    run_resume_screening = get_ranking_function()
     if run_resume_screening is None:
-        raise HTTPException(status_code=503, detail=f"ML pipeline not available: {PIPELINE_IMPORT_ERROR}")
+        raise HTTPException(status_code=503, detail=f"ML pipeline not available: {_pipeline['error']}")
 
     # 1. Run Sam's pipeline on Sannidhi's cleaned data
     try:
