@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -205,6 +204,7 @@ def main():
     candidate = candidates[0]
     job = jobs[0]
 
+    from sentence_transformers import SentenceTransformer
     model = SentenceTransformer(
         MODEL_NAME
     )

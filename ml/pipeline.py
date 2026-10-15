@@ -1,20 +1,14 @@
-from sentence_transformers import SentenceTransformer
 
+from matching.fastembed_adapter import FastEmbedAdapter
 from matching.matching_engine import evaluate_candidate
 from ranking.ranker import rank_candidates
 
 
-MODEL_NAME = "all-MiniLM-L6-v2"
-
-model = SentenceTransformer(
-    MODEL_NAME
-)
+# Initialize once per Python process and reuse across ranking requests.
+model = FastEmbedAdapter()
 
 
-def run_resume_screening(
-    candidates,
-    job
-):
+def run_resume_screening(candidates, job):
     results = []
 
     for candidate in candidates:
@@ -24,13 +18,7 @@ def run_resume_screening(
             model
         )
 
-        result["candidate_name"] = candidate.get(
-            "name",
-            ""
-        )
-
+        result["candidate_name"] = candidate.get("name", "")
         results.append(result)
 
-    return rank_candidates(
-        results
-    )
+    return rank_candidates(results)
