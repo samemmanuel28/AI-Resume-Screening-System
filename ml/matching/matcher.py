@@ -145,10 +145,7 @@ def calculate_experience_match(
     candidate_experience
 )
 
-    required_years = required_experience.get(
-        "min_years",
-        0
-    )
+    required_years = (required_experience or {}).get("min_years") or 0
 
     if required_years <= 0:
         years_score = 100.0

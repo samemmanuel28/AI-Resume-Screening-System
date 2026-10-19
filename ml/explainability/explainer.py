@@ -1,6 +1,3 @@
-from unittest import result
-
-
 def generate_explanation(result):
     score_breakdown = result["score_breakdown"]
 
