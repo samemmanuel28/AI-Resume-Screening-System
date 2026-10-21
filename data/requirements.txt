@@ -1,0 +1,13 @@
+# Data pipeline (Sannidhi) — install with:  pip install -r requirements.txt
+#
+# Needed by the live parsers (parse_resume.py, parse_jd.py) — the backend needs these:
+pandas
+pdfplumber
+tqdm
+#
+# Needed by push_to_db.py (sending processed data to the backend API):
+requests
+#
+# Only needed to re-download the raw datasets (dataset.py, jobs.py):
+datasets
+kagglehub

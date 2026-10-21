@@ -1,0 +1,1294 @@
+[
+  {
+    "candidate_id": "CAND-001020",
+    "name": "Kelly Allen",
+    "summary": "Cloud Engineer with expertise in AWS cloud services, including EC2, S3, Lambda, and VPCs. Proficient in designing and deploying scalable applications in the cloud.",
+    "skills": [
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      },
+      {
+        "raw": "C++",
+        "normalized": "C++"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Angular",
+        "normalized": "Angular"
+      },
+      {
+        "raw": "Node.js",
+        "normalized": "Node.js"
+      },
+      {
+        "raw": "Redis",
+        "normalized": "Redis"
+      },
+      {
+        "raw": "MySQL",
+        "normalized": "MySQL"
+      },
+      {
+        "raw": "Azure",
+        "normalized": "Microsoft Azure"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      },
+      {
+        "raw": "GitLab",
+        "normalized": "GitLab"
+      },
+      {
+        "raw": "Kanban",
+        "normalized": "Kanban"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "JavaScript",
+        "normalized": "JavaScript"
+      },
+      {
+        "raw": "machine learning",
+        "normalized": "Machine Learning"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Lang Inc",
+        "year": "2020",
+        "raw_text": "BSc in Computer Science, Lang Inc (2020)"
+      },
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Schultz Group",
+        "year": "2019",
+        "raw_text": "BSc in Computer Science, Schultz Group (2019)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Cloud Engineer",
+        "company": "Lewis Group",
+        "duration": "2020-12-31 - 2022-08-22",
+        "description": "Conducted code reviews and mentored junior developers. Managed cloud infrastructure and resource allocation. Designed and implemented machine learning models. Implemented security best practices and data protection measures.",
+        "raw_text": "Cloud Engineer at Lewis Group (2020-12-31 - 2022-08-22). Conducted code reviews and mentored junior developers. Managed cloud infrastructure and resource allocation. Designed and implemented machine learning models. Implemented security best practices and data protection measures. Technologies: REST, Jenkins, GitLab, Kanban"
+      },
+      {
+        "title": "Cloud Engineer",
+        "company": "Gibson, Allison and Martinez",
+        "duration": "2019-01-22 - 2024-10-07",
+        "description": "Conducted code reviews and mentored junior developers. Automated deployment processes and continuous integration. Collaborated with cross-functional teams to design new features. Implemented security best practices and data protection measures.",
+        "raw_text": "Cloud Engineer at Gibson, Allison and Martinez (2019-01-22 - 2024-10-07). Conducted code reviews and mentored junior developers. Automated deployment processes and continuous integration. Collaborated with cross-functional teams to design new features. Implemented security best practices and data protection measures. Technologies: Docker, Kubernetes, CI/CD, Jenkins, Agile"
+      },
+      {
+        "title": "Cloud Engineer",
+        "company": "Ward-Hughes",
+        "duration": "2020-10-31 - 2023-03-26",
+        "description": "Developed and deployed scalable solutions. Integrated third-party services into existing systems. Automated deployment processes and continuous integration. Developed and maintained database schemas and queries.",
+        "raw_text": "Cloud Engineer at Ward-Hughes (2020-10-31 - 2023-03-26). Developed and deployed scalable solutions. Integrated third-party services into existing systems. Automated deployment processes and continuous integration. Developed and maintained database schemas and queries. Technologies: GraphQL, Jenkins, Docker, CI/CD, Agile"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Cloud Engineer Project",
+        "description": "Designed and deployed cloud infrastructure using AWS services, reducing operational costs and improving system scalability and reliability.",
+        "technologies": [
+          "Python",
+          "CI/CD",
+          "Ruby",
+          "JavaScript"
+        ],
+        "raw_text": "Cloud Engineer Project. Designed and deployed cloud infrastructure using AWS services, reducing operational costs and improving system scalability and reliability. Technologies: Python, CI/CD, Ruby, JavaScript"
+      },
+      {
+        "title": "Cloud Engineer Project",
+        "description": "Designed and deployed cloud infrastructure using AWS services, reducing operational costs and improving system scalability and reliability.",
+        "technologies": [
+          "REST APIs",
+          "Ruby"
+        ],
+        "raw_text": "Cloud Engineer Project. Designed and deployed cloud infrastructure using AWS services, reducing operational costs and improving system scalability and reliability. Technologies: REST, Ruby"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-000312",
+    "name": "Peter Owen",
+    "summary": "Detail-oriented Java Developer specializing in backend systems and microservices architecture. Skilled in Spring Boot and designing robust enterprise solutions.",
+    "skills": [
+      {
+        "raw": "Go",
+        "normalized": "Go"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "Node.js",
+        "normalized": "Node.js"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Django",
+        "normalized": "Django"
+      },
+      {
+        "raw": "Oracle",
+        "normalized": "Oracle Database"
+      },
+      {
+        "raw": "MongoDB",
+        "normalized": "MongoDB"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      },
+      {
+        "raw": "Scrum",
+        "normalized": "Scrum"
+      },
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      },
+      {
+        "raw": "C++",
+        "normalized": "C++"
+      },
+      {
+        "raw": "microservices",
+        "normalized": "Microservices"
+      },
+      {
+        "raw": "Spring Boot",
+        "normalized": "Spring Boot"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      }
+    ],
+    "education": [
+      {
+        "degree": "MSc",
+        "field": "Computer Science",
+        "institution": "Anthony-Zhang",
+        "year": "2019",
+        "raw_text": "MSc in Computer Science, Anthony-Zhang (2019)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Java Developer",
+        "company": "Davis, Yang and Miller",
+        "duration": "2019-12-14 - 2022-12-23",
+        "description": "Optimized system performance and reduced latency. Managed cloud infrastructure and resource allocation. Implemented RESTful APIs and microservices. Developed and maintained CI/CD pipelines. Ensured application responsiveness and seamless user experience.",
+        "raw_text": "Java Developer at Davis, Yang and Miller (2019-12-14 - 2022-12-23). Optimized system performance and reduced latency. Managed cloud infrastructure and resource allocation. Implemented RESTful APIs and microservices. Developed and maintained CI/CD pipelines. Ensured application responsiveness and seamless user experience. Technologies: REST, Docker, Jenkins, Scrum"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Java Developer Project",
+        "description": "Engineered a microservices-based backend using Spring Boot, which increased system efficiency and reduced latency in critical applications.",
+        "technologies": [
+          "C#",
+          "Ruby",
+          "C++",
+          "Docker"
+        ],
+        "raw_text": "Java Developer Project. Engineered a microservices-based backend using Spring Boot, which increased system efficiency and reduced latency in critical applications. Technologies: C#, Ruby, C++, Docker"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-002361",
+    "name": "Gina Wilson",
+    "summary": "NLP Engineer with experience in natural language processing, text classification, and sentiment analysis. Skilled in Python, TensorFlow, and NLP libraries like NLTK and spaCy.",
+    "skills": [
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "Go",
+        "normalized": "Go"
+      },
+      {
+        "raw": "Node.js",
+        "normalized": "Node.js"
+      },
+      {
+        "raw": "MySQL",
+        "normalized": "MySQL"
+      },
+      {
+        "raw": "Oracle",
+        "normalized": "Oracle Database"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "NLP",
+        "normalized": "Natural Language Processing"
+      },
+      {
+        "raw": "TensorFlow",
+        "normalized": "TensorFlow"
+      },
+      {
+        "raw": "NLTK",
+        "normalized": "NLTK"
+      },
+      {
+        "raw": "spaCy",
+        "normalized": "spaCy"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Garcia LLC",
+        "year": "2020",
+        "raw_text": "BSc in Computer Science, Garcia LLC (2020)"
+      },
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Wade, Jenkins and Davis",
+        "year": "2019",
+        "raw_text": "BSc in Computer Science, Wade, Jenkins and Davis (2019)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Nlp Engineer",
+        "company": "Reynolds Group",
+        "duration": "2020-07-07 - 2024-09-28",
+        "description": "Optimized system performance and reduced latency. Built and maintained scalable web applications. Automated data processing pipelines. Integrated third-party services into existing systems. Developed and deployed scalable solutions.",
+        "raw_text": "Nlp Engineer at Reynolds Group (2020-07-07 - 2024-09-28). Optimized system performance and reduced latency. Built and maintained scalable web applications. Automated data processing pipelines. Integrated third-party services into existing systems. Developed and deployed scalable solutions. Technologies: Git, GraphQL, REST, Docker, GraphQL, CI/CD, Agile"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Nlp Engineer Project",
+        "description": "Developed a sentiment analysis model using natural language processing techniques, improving customer feedback analysis and sentiment classification accuracy.",
+        "technologies": [
+          "Java",
+          "C#"
+        ],
+        "raw_text": "Nlp Engineer Project. Developed a sentiment analysis model using natural language processing techniques, improving customer feedback analysis and sentiment classification accuracy. Technologies: Java, C#"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-002114",
+    "name": "Peter Mahoney",
+    "summary": "Passionate Deep Learning Engineer with expertise in neural network design, training, and optimization. Skilled in TensorFlow, PyTorch, and computer vision.",
+    "skills": [
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "MySQL",
+        "normalized": "MySQL"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "Go",
+        "normalized": "Go"
+      },
+      {
+        "raw": "Deep Learning",
+        "normalized": "Deep Learning"
+      },
+      {
+        "raw": "TensorFlow",
+        "normalized": "TensorFlow"
+      },
+      {
+        "raw": "PyTorch",
+        "normalized": "PyTorch"
+      },
+      {
+        "raw": "computer vision",
+        "normalized": "Computer Vision"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Gordon, Jones and White",
+        "year": "2022",
+        "raw_text": "BSc in Computer Science, Gordon, Jones and White (2022)"
+      },
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Russell-Frost",
+        "year": "2020",
+        "raw_text": "BSc in Computer Science, Russell-Frost (2020)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Deep Learning Engineer",
+        "company": "Moreno-Rodriguez",
+        "duration": "2021-02-04 - 2023-08-02",
+        "description": "Built and maintained scalable web applications. Utilized version control effectively in a team environment. Automated deployment processes and continuous integration. Managed cloud infrastructure and resource allocation.",
+        "raw_text": "Deep Learning Engineer at Moreno-Rodriguez (2021-02-04 - 2023-08-02). Built and maintained scalable web applications. Utilized version control effectively in a team environment. Automated deployment processes and continuous integration. Managed cloud infrastructure and resource allocation. Technologies: Docker, Git, Kubernetes, Kubernetes, GraphQL, Git, Agile"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Deep Learning Engineer Project",
+        "description": "Developed deep learning models for image recognition, achieving 95% accuracy and enabling real-time object detection in video streams.",
+        "technologies": [
+          "C#",
+          "Java",
+          "Go",
+          "GraphQL"
+        ],
+        "raw_text": "Deep Learning Engineer Project. Developed deep learning models for image recognition, achieving 95% accuracy and enabling real-time object detection in video streams. Technologies: C#, Java, Go, GraphQL"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-001936",
+    "name": "David Thompson",
+    "summary": "Data Engineer with a focus on ETL processes, data pipelines, and data warehousing. Skilled in Python, SQL, and big data technologies like Hadoop and Spark.",
+    "skills": [
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      },
+      {
+        "raw": "Go",
+        "normalized": "Go"
+      },
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Oracle",
+        "normalized": "Oracle Database"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Kanban",
+        "normalized": "Kanban"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "Scrum",
+        "normalized": "Scrum"
+      },
+      {
+        "raw": "JavaScript",
+        "normalized": "JavaScript"
+      },
+      {
+        "raw": "ETL",
+        "normalized": "ETL"
+      },
+      {
+        "raw": "SQL",
+        "normalized": "SQL"
+      },
+      {
+        "raw": "big data",
+        "normalized": "Big Data"
+      },
+      {
+        "raw": "Hadoop",
+        "normalized": "Hadoop"
+      },
+      {
+        "raw": "machine learning",
+        "normalized": "Machine Learning"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Barry Ltd",
+        "year": "2022",
+        "raw_text": "BSc in Computer Science, Barry Ltd (2022)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Data Engineer",
+        "company": "Harper Inc",
+        "duration": "2021-02-09 - 2025-02-02",
+        "description": "Optimized application performance and improved user engagement. Deployed applications on cloud platforms and ensured scalability. Collaborated with cross-functional teams to design new features. Designed and implemented machine learning models.",
+        "raw_text": "Data Engineer at Harper Inc (2021-02-09 - 2025-02-02). Optimized application performance and improved user engagement. Deployed applications on cloud platforms and ensured scalability. Collaborated with cross-functional teams to design new features. Designed and implemented machine learning models. Technologies: Git, GraphQL, Docker, Docker, Kubernetes, Kanban"
+      },
+      {
+        "title": "Data Engineer",
+        "company": "Quinn-Mccormick",
+        "duration": "2022-02-05 - 2023-07-22",
+        "description": "Automated data processing pipelines. Designed and implemented machine learning models. Automated deployment processes and continuous integration. Conducted system monitoring and performance tuning.",
+        "raw_text": "Data Engineer at Quinn-Mccormick (2022-02-05 - 2023-07-22). Automated data processing pipelines. Designed and implemented machine learning models. Automated deployment processes and continuous integration. Conducted system monitoring and performance tuning. Technologies: CI/CD, Git, GraphQL, REST, Docker, Kubernetes, Scrum"
+      },
+      {
+        "title": "Data Engineer",
+        "company": "Krueger Inc",
+        "duration": "2018-11-14 - 2024-08-17",
+        "description": "Implemented security best practices and data protection measures. Integrated third-party services into existing systems. Designed and implemented machine learning models. Conducted code reviews and mentored junior developers. Deployed applications on cloud platforms and ensured scalability.",
+        "raw_text": "Data Engineer at Krueger Inc (2018-11-14 - 2024-08-17). Implemented security best practices and data protection measures. Integrated third-party services into existing systems. Designed and implemented machine learning models. Conducted code reviews and mentored junior developers. Deployed applications on cloud platforms and ensured scalability. Technologies: Git, CI/CD, GraphQL, Docker, Kanban"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Data Engineer Project",
+        "description": "Developed ETL pipelines for data processing and analysis, enabling real-time data insights and improving data quality and integrity.",
+        "technologies": [
+          "Git",
+          "JavaScript"
+        ],
+        "raw_text": "Data Engineer Project. Developed ETL pipelines for data processing and analysis, enabling real-time data insights and improving data quality and integrity. Technologies: Git, JavaScript"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-001251",
+    "name": "Carlos Jimenez",
+    "summary": "Red point draw reveal low. Wall skin let argue agent ago. Much thing forward your offer.",
+    "skills": [
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "Spring",
+        "normalized": "Spring"
+      },
+      {
+        "raw": "React",
+        "normalized": "React"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Angular",
+        "normalized": "Angular"
+      },
+      {
+        "raw": "MongoDB",
+        "normalized": "MongoDB"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Kanban",
+        "normalized": "Kanban"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      },
+      {
+        "raw": "Scrum",
+        "normalized": "Scrum"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Go",
+        "normalized": "Go"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "machine learning",
+        "normalized": "Machine Learning"
+      },
+      {
+        "raw": "data analysis",
+        "normalized": "Data Analysis"
+      },
+      {
+        "raw": "data visualization",
+        "normalized": "Data Visualization"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "Tableau",
+        "normalized": "Tableau"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Andersen PLC",
+        "year": "2022",
+        "raw_text": "BSc in Computer Science, Andersen PLC (2022)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Angular Developer",
+        "company": "Hernandez PLC",
+        "duration": "2020-04-06 - 2024-03-19",
+        "description": "Designed and implemented machine learning models. Built and maintained scalable web applications. Deployed applications on cloud platforms and ensured scalability. Ensured application responsiveness and seamless user experience.",
+        "raw_text": "Angular Developer at Hernandez PLC (2020-04-06 - 2024-03-19). Designed and implemented machine learning models. Built and maintained scalable web applications. Deployed applications on cloud platforms and ensured scalability. Ensured application responsiveness and seamless user experience. Technologies: CI/CD, GraphQL, Docker, GraphQL, Kanban"
+      },
+      {
+        "title": "Angular Developer",
+        "company": "Russell-Long",
+        "duration": "2019-03-15 - 2023-05-14",
+        "description": "Perfected data analysis and data visualization using Python and Tableau. Optimized application performance and improved user engagement. Conducted system monitoring and performance tuning. Developed and deployed scalable solutions. Deployed applications on cloud platforms and ensured scalability.",
+        "raw_text": "Angular Developer at Russell-Long (2019-03-15 - 2023-05-14). Perfected data analysis and data visualization using Python and Tableau. Optimized application performance and improved user engagement. Conducted system monitoring and performance tuning. Developed and deployed scalable solutions. Deployed applications on cloud platforms and ensured scalability. Technologies: GraphQL, CI/CD, Docker, Jenkins, Scrum"
+      },
+      {
+        "title": "Angular Developer",
+        "company": "Byrd-Jackson",
+        "duration": "2021-07-15 - 2022-04-20",
+        "description": "Managed cloud infrastructure and resource allocation. Developed and maintained database schemas and queries. Deployed applications on cloud platforms and ensured scalability.",
+        "raw_text": "Angular Developer at Byrd-Jackson (2021-07-15 - 2022-04-20). Managed cloud infrastructure and resource allocation. Developed and maintained database schemas and queries. Deployed applications on cloud platforms and ensured scalability. Technologies: Git, Docker, Git, Jenkins, Agile"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Angular Developer Project",
+        "description": "Arm it next figure impact. Rock hand official inside beyond still. Find staff everything bar record must current. Hit whole part must picture design church. Fire cultural fire fly product agree a dinner. Compare reach per.",
+        "technologies": [
+          "Kubernetes",
+          "C#"
+        ],
+        "raw_text": "Angular Developer Project. Arm it next figure impact. Rock hand official inside beyond still. Find staff everything bar record must current. Hit whole part must picture design church. Fire cultural fire fly product agree a dinner. Compare reach per. Technologies: Kubernetes, C#"
+      },
+      {
+        "title": "Angular Developer Project",
+        "description": "Drive lose change. That scientist central north. Fill north open say compare off.",
+        "technologies": [
+          "Go",
+          "REST APIs"
+        ],
+        "raw_text": "Angular Developer Project. Drive lose change. That scientist central north. Fill north open say compare off. Technologies: Go, REST"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-000947",
+    "name": "Tyler Watson",
+    "summary": "Results-driven DevOps Engineer with proven expertise in cloud infrastructure, automation, and continuous integration. Skilled in AWS, Docker, and Kubernetes.",
+    "skills": [
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      },
+      {
+        "raw": "JavaScript",
+        "normalized": "JavaScript"
+      },
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Flask",
+        "normalized": "Flask"
+      },
+      {
+        "raw": "Spring",
+        "normalized": "Spring"
+      },
+      {
+        "raw": "MongoDB",
+        "normalized": "MongoDB"
+      },
+      {
+        "raw": "PostgreSQL",
+        "normalized": "PostgreSQL"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "C++",
+        "normalized": "C++"
+      },
+      {
+        "raw": "DevOps",
+        "normalized": "DevOps"
+      },
+      {
+        "raw": "machine learning",
+        "normalized": "Machine Learning"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Wright, Garcia and Pham",
+        "year": "2020",
+        "raw_text": "BSc in Computer Science, Wright, Garcia and Pham (2020)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Devops Engineer",
+        "company": "Mclaughlin-Mcdonald",
+        "duration": "2020-11-10 - 2024-12-14",
+        "description": "Conducted system monitoring and performance tuning. Built and maintained scalable web applications. Developed and deployed scalable solutions. Designed and implemented machine learning models. Performed software testing and resolved bugs efficiently.",
+        "raw_text": "Devops Engineer at Mclaughlin-Mcdonald (2020-11-10 - 2024-12-14). Conducted system monitoring and performance tuning. Built and maintained scalable web applications. Developed and deployed scalable solutions. Designed and implemented machine learning models. Performed software testing and resolved bugs efficiently. Technologies: Git, Docker, Docker, Kubernetes, Agile"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Devops Engineer Project",
+        "description": "Implemented automated deployment pipelines using Jenkins and Docker, reducing system downtime and improving release cycles.",
+        "technologies": [
+          "Ruby",
+          "C++",
+          "Kubernetes"
+        ],
+        "raw_text": "Devops Engineer Project. Implemented automated deployment pipelines using Jenkins and Docker, reducing system downtime and improving release cycles. Technologies: Ruby, C++, Kubernetes"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-004575",
+    "name": "Brendan Patel",
+    "summary": "Automation Engineer with expertise in designing and implementing automated test scripts and CI/CD pipelines. Skilled in Python, Selenium, and test automation frameworks.",
+    "skills": [
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "C#",
+        "normalized": "C#"
+      },
+      {
+        "raw": "Go",
+        "normalized": "Go"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "Spring",
+        "normalized": "Spring"
+      },
+      {
+        "raw": "Angular",
+        "normalized": "Angular"
+      },
+      {
+        "raw": "Django",
+        "normalized": "Django"
+      },
+      {
+        "raw": "PostgreSQL",
+        "normalized": "PostgreSQL"
+      },
+      {
+        "raw": "MySQL",
+        "normalized": "MySQL"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "Kanban",
+        "normalized": "Kanban"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "GitLab",
+        "normalized": "GitLab"
+      },
+      {
+        "raw": "JavaScript",
+        "normalized": "JavaScript"
+      },
+      {
+        "raw": "C++",
+        "normalized": "C++"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Selenium",
+        "normalized": "Selenium"
+      },
+      {
+        "raw": "test automation",
+        "normalized": "Test Automation"
+      },
+      {
+        "raw": "Jenkins",
+        "normalized": "Jenkins"
+      },
+      {
+        "raw": "manual testing",
+        "normalized": "Manual Testing"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Jordan-Walker",
+        "year": "2019",
+        "raw_text": "BSc in Computer Science, Jordan-Walker (2019)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Automation Engineer",
+        "company": "Herrera-Owens",
+        "duration": "2020-09-13 - 2024-04-19",
+        "description": "Utilized version control effectively in a team environment. Automated data processing pipelines. Automated deployment processes and continuous integration. Conducted code reviews and mentored junior developers.",
+        "raw_text": "Automation Engineer at Herrera-Owens (2020-09-13 - 2024-04-19). Utilized version control effectively in a team environment. Automated data processing pipelines. Automated deployment processes and continuous integration. Conducted code reviews and mentored junior developers. Technologies: CI/CD, Docker, GraphQL, Docker, Kanban"
+      },
+      {
+        "title": "Automation Engineer",
+        "company": "Crawford, Collins and Arias",
+        "duration": "2019-04-09 - 2024-03-09",
+        "description": "Managed cloud infrastructure and resource allocation. Collaborated with cross-functional teams to design new features. Performed software testing and resolved bugs efficiently. Developed and deployed scalable solutions. Optimized application performance and improved user engagement.",
+        "raw_text": "Automation Engineer at Crawford, Collins and Arias (2019-04-09 - 2024-03-09). Managed cloud infrastructure and resource allocation. Collaborated with cross-functional teams to design new features. Performed software testing and resolved bugs efficiently. Developed and deployed scalable solutions. Optimized application performance and improved user engagement. Technologies: CI/CD, Git, Docker, GraphQL, GitLab, Kanban"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Automation Engineer Project",
+        "description": "Automated test scripts and CI/CD pipelines using Python and Jenkins, reducing manual testing efforts and improving software quality.",
+        "technologies": [
+          "JavaScript",
+          "C++",
+          "GraphQL",
+          "Python"
+        ],
+        "raw_text": "Automation Engineer Project. Automated test scripts and CI/CD pipelines using Python and Jenkins, reducing manual testing efforts and improving software quality. Technologies: JavaScript, C++, GraphQL, Python"
+      },
+      {
+        "title": "Automation Engineer Project",
+        "description": "Automated test scripts and CI/CD pipelines using Python and Jenkins, reducing manual testing efforts and improving software quality.",
+        "technologies": [
+          "Kubernetes",
+          "Go",
+          "CI/CD",
+          "C#"
+        ],
+        "raw_text": "Automation Engineer Project. Automated test scripts and CI/CD pipelines using Python and Jenkins, reducing manual testing efforts and improving software quality. Technologies: Kubernetes, Go, CI/CD, C#"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-000820",
+    "name": "Ebony Holloway",
+    "summary": "Somebody whom plan rather behind. Mother create along million though everybody where. Which far there available for nearly cup. Can music house month strategy.",
+    "skills": [
+      {
+        "raw": "C++",
+        "normalized": "C++"
+      },
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "React",
+        "normalized": "React"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Flask",
+        "normalized": "Flask"
+      },
+      {
+        "raw": "PostgreSQL",
+        "normalized": "PostgreSQL"
+      },
+      {
+        "raw": "Oracle",
+        "normalized": "Oracle Database"
+      },
+      {
+        "raw": "Google Cloud",
+        "normalized": "Google Cloud Platform"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "GitLab",
+        "normalized": "GitLab"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "Java",
+        "normalized": "Java"
+      },
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Alvarez PLC",
+        "year": "2021",
+        "raw_text": "BSc in Computer Science, Alvarez PLC (2021)"
+      },
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Ellis-Jackson",
+        "year": "2019",
+        "raw_text": "BSc in Computer Science, Ellis-Jackson (2019)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Software Engineer",
+        "company": "Rowe-Meyer",
+        "duration": "2021-04-09 - 2023-12-07",
+        "description": "Optimized application performance and improved user engagement. Utilized version control effectively in a team environment. Built and maintained scalable web applications.",
+        "raw_text": "Software Engineer at Rowe-Meyer (2021-04-09 - 2023-12-07). Optimized application performance and improved user engagement. Utilized version control effectively in a team environment. Built and maintained scalable web applications. Technologies: Kubernetes, Docker, REST, Docker, CI/CD, GitLab, Agile"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Software Engineer Project",
+        "description": "Give available try player. Four name write almost whom hard young. Sure center color conference. Thousand approach third what after better seek. Matter sign adult.",
+        "technologies": [
+          "Git",
+          "REST APIs",
+          "Java"
+        ],
+        "raw_text": "Software Engineer Project. Give available try player. Four name write almost whom hard young. Sure center color conference. Thousand approach third what after better seek. Matter sign adult. Technologies: Git, REST, Java"
+      },
+      {
+        "title": "Software Engineer Project",
+        "description": "Hotel food poor capital wear concern. Blue cover cause more we. Travel follow picture. Others him fall society. Close what process raise sound. Office without something memory know security near.",
+        "technologies": [
+          "Ruby",
+          "Python",
+          "Kubernetes"
+        ],
+        "raw_text": "Software Engineer Project. Hotel food poor capital wear concern. Blue cover cause more we. Travel follow picture. Others him fall society. Close what process raise sound. Office without something memory know security near. Technologies: Ruby, Python, Kubernetes"
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "candidate_id": "CAND-003564",
+    "name": "Daniel Jimenez",
+    "summary": "Cybersecurity Engineer with a strong background in network security, threat detection, and incident response. Skilled in penetration testing and security audits.",
+    "skills": [
+      {
+        "raw": "Python",
+        "normalized": "Python"
+      },
+      {
+        "raw": "Django",
+        "normalized": "Django"
+      },
+      {
+        "raw": "Vue",
+        "normalized": "Vue.js"
+      },
+      {
+        "raw": "Oracle",
+        "normalized": "Oracle Database"
+      },
+      {
+        "raw": "AWS",
+        "normalized": "AWS"
+      },
+      {
+        "raw": "GraphQL",
+        "normalized": "GraphQL"
+      },
+      {
+        "raw": "Git",
+        "normalized": "Git"
+      },
+      {
+        "raw": "Docker",
+        "normalized": "Docker"
+      },
+      {
+        "raw": "Agile",
+        "normalized": "Agile"
+      },
+      {
+        "raw": "REST",
+        "normalized": "REST APIs"
+      },
+      {
+        "raw": "Kubernetes",
+        "normalized": "Kubernetes"
+      },
+      {
+        "raw": "Scrum",
+        "normalized": "Scrum"
+      },
+      {
+        "raw": "Ruby",
+        "normalized": "Ruby"
+      },
+      {
+        "raw": "CI/CD",
+        "normalized": "CI/CD"
+      },
+      {
+        "raw": "Cybersecurity",
+        "normalized": "Cybersecurity"
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc",
+        "field": "Computer Science",
+        "institution": "Jones-Anderson",
+        "year": "2020",
+        "raw_text": "BSc in Computer Science, Jones-Anderson (2020)"
+      },
+      {
+        "degree": "MSc",
+        "field": "Computer Science",
+        "institution": "Gomez Group",
+        "year": "2022",
+        "raw_text": "MSc in Computer Science, Gomez Group (2022)"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Cybersecurity Engineer",
+        "company": "Harris-Smith",
+        "duration": "2019-09-15 - 2023-04-10",
+        "description": "Developed and maintained database schemas and queries. Enhanced system security and performed regular audits. Developed and maintained CI/CD pipelines.",
+        "raw_text": "Cybersecurity Engineer at Harris-Smith (2019-09-15 - 2023-04-10). Developed and maintained database schemas and queries. Enhanced system security and performed regular audits. Developed and maintained CI/CD pipelines. Technologies: GraphQL, Git, Docker, Git, Docker, GraphQL, Agile"
+      },
+      {
+        "title": "Cybersecurity Engineer",
+        "company": "Conway, Howell and Poole",
+        "duration": "2021-08-11 - 2022-03-08",
+        "description": "Ensured application responsiveness and seamless user experience. Built and maintained scalable web applications. Deployed applications on cloud platforms and ensured scalability.",
+        "raw_text": "Cybersecurity Engineer at Conway, Howell and Poole (2021-08-11 - 2022-03-08). Ensured application responsiveness and seamless user experience. Built and maintained scalable web applications. Deployed applications on cloud platforms and ensured scalability. Technologies: REST, Kubernetes, GraphQL, GraphQL, Git, Scrum"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Cybersecurity Engineer Project",
+        "description": "Conducted security assessments and implemented security controls, reducing security vulnerabilities by 60% and enhancing system security.",
+        "technologies": [
+          "Ruby",
+          "GraphQL",
+          "Kubernetes"
+        ],
+        "raw_text": "Cybersecurity Engineer Project. Conducted security assessments and implemented security controls, reducing security vulnerabilities by 60% and enhancing system security. Technologies: Ruby, GraphQL, Kubernetes"
+      },
+      {
+        "title": "Cybersecurity Engineer Project",
+        "description": "Conducted security assessments and implemented security controls, reducing security vulnerabilities by 60% and enhancing system security.",
+        "technologies": [
+          "CI/CD",
+          "Docker"
+        ],
+        "raw_text": "Cybersecurity Engineer Project. Conducted security assessments and implemented security controls, reducing security vulnerabilities by 60% and enhancing system security. Technologies: CI/CD, Docker"
+      }
+    ],
+    "certifications": []
+  }
+]

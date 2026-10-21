@@ -71,3 +71,26 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     role = Column(String, nullable=False, default="recruiter")
+
+
+
+
+# ---------- Raw uploads from the frontend (handoff point to Sannidhi's cleaning) ----------
+# The raw text is kept even after cleaning, so a resume can be re-cleaned later
+# without the candidate uploading it again.
+
+class Upload(Base):
+    __tablename__ = "uploads"
+
+    id = Column(Integer, primary_key=True, index=True)
+    upload_id = Column(String, unique=True, index=True, nullable=False)
+    upload_type = Column(String, nullable=False, index=True)       # "resume" or "job"
+    filename = Column(String)                                      # original file name (None for pasted JDs)
+    raw_text = Column(Text, nullable=False)                        # text extracted from the PDF, or the pasted JD
+    status = Column(String, nullable=False, default="pending", index=True)   # pending / processed / failed
+    error = Column(Text)                                           # why it failed, if it did
+    applied_job_id = Column(String)                                # resumes only: the job the candidate applied for
+    candidate_id = Column(String)                                  # set when a cleaned resume is saved
+    job_id = Column(String)                                        # set when a cleaned JD is saved
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    processed_at = Column(DateTime(timezone=True))
