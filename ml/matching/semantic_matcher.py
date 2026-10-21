@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -137,27 +136,29 @@ def build_job_text(job):
     )
 
 
+
 def calculate_semantic_similarity(
     candidate_text,
     job_text,
     model
 ):
+    if not candidate_text.strip() or not job_text.strip():
+        return 0.0
+
     embeddings = model.encode(
-        [
-            candidate_text,
-            job_text
-        ]
+        [candidate_text, job_text],
+        normalize_embeddings=True
     )
 
-    similarity = cosine_similarity(
-        [embeddings[0]],
-        [embeddings[1]]
-    )[0][0]
-
-    return round(
-        float(similarity * 100),
-        2
+    similarity = float(
+        embeddings[0] @ embeddings[1]
     )
+
+    # Keep the reported similarity between 0 and 100.
+    similarity = max(0.0, min(1.0, similarity))
+
+    return round(similarity * 100, 2)
+
 
 
 def semantic_match_candidate(
@@ -203,6 +204,7 @@ def main():
     candidate = candidates[0]
     job = jobs[0]
 
+    from sentence_transformers import SentenceTransformer
     model = SentenceTransformer(
         MODEL_NAME
     )
