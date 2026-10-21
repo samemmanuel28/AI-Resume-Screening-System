@@ -1,7 +1,6 @@
 import sys
 from pathlib import Path
 
-from sentence_transformers import SentenceTransformer
 
 sys.path.append(
     str(Path(__file__).resolve().parents[1])
@@ -103,7 +102,7 @@ def main():
 
     candidate = candidates[0]
     job = jobs[0]
-
+    from sentence_transformers import SentenceTransformer
     model = SentenceTransformer(
         MODEL_NAME
     )

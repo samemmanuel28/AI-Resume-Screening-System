@@ -85,6 +85,11 @@ def main():
         )
 
         print(
+            "Score Breakdown:",
+            candidate["score_breakdown"]
+        )
+
+        print(
             "Strengths:",
             candidate["explanation"]["strengths"]
         )

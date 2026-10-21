@@ -1,0 +1,94 @@
+Job: Senior Software Engineer
+
+Candidate Ranking
+-----------------
+
+Rank 1
+Candidate: CAND-001020
+Overall Score: 43.79 %
+Strengths: ['Matched required skills: aws', 'Matched preferred skills: microsoft azure', 'Meets the required experience of 2 years', 'Good semantic similarity (60.52%)']
+Matched Required Skills: ['aws']
+Missing Required Skills: ['communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: ['microsoft azure']
+Missing Preferred Skills: ['devops', 'postgresql', 'sql', 'sql server']
+
+Rank 2
+Candidate: CAND-000947
+Overall Score: 41.49 %
+Strengths: ['Matched required skills: aws', 'Matched preferred skills: devops, postgresql', 'Meets the required experience of 2 years', 'Good semantic similarity (52.17%)']
+Matched Required Skills: ['aws']
+Missing Required Skills: ['communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: ['devops', 'postgresql']
+Missing Preferred Skills: ['microsoft azure', 'sql', 'sql server']
+
+Rank 3
+Candidate: CAND-000820
+Overall Score: 40.14 %
+Strengths: ['Matched required skills: react', 'Matched preferred skills: postgresql', 'Meets the required experience of 2 years']
+Matched Required Skills: ['react']
+Missing Required Skills: ['aws', 'communication', 'redux', 'typescript']
+Matched Preferred Skills: ['postgresql']
+Missing Preferred Skills: ['devops', 'microsoft azure', 'sql', 'sql server']
+
+Rank 4
+Candidate: CAND-003564
+Overall Score: 37.96 %
+Strengths: ['Matched required skills: aws', 'Meets the required experience of 2 years']
+Matched Required Skills: ['aws']
+Missing Required Skills: ['communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: []
+Missing Preferred Skills: ['devops', 'microsoft azure', 'postgresql', 'sql', 'sql server']
+
+Rank 5
+Candidate: CAND-001251
+Overall Score: 37.57 %
+Strengths: ['Matched required skills: react', 'Meets the required experience of 2 years']
+Matched Required Skills: ['react']
+Missing Required Skills: ['aws', 'communication', 'redux', 'typescript']
+Matched Preferred Skills: []
+Missing Preferred Skills: ['devops', 'microsoft azure', 'postgresql', 'sql', 'sql server']
+
+Rank 6
+Candidate: CAND-002361
+Overall Score: 34.06 %
+Strengths: ['Matched required skills: aws', 'Meets the required experience of 2 years']
+Matched Required Skills: ['aws']
+Missing Required Skills: ['communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: []
+Missing Preferred Skills: ['devops', 'microsoft azure', 'postgresql', 'sql', 'sql server']
+
+Rank 7
+Candidate: CAND-004575
+Overall Score: 33.59 %
+Strengths: ['Matched preferred skills: postgresql', 'Meets the required experience of 2 years']
+Matched Required Skills: []
+Missing Required Skills: ['aws', 'communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: ['postgresql']
+Missing Preferred Skills: ['devops', 'microsoft azure', 'sql', 'sql server']
+
+Rank 8
+Candidate: CAND-001936
+Overall Score: 32.32 %
+Strengths: ['Matched preferred skills: sql', 'Meets the required experience of 2 years']
+Matched Required Skills: []
+Missing Required Skills: ['aws', 'communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: ['sql']
+Missing Preferred Skills: ['devops', 'microsoft azure', 'postgresql', 'sql server']
+
+Rank 9
+Candidate: CAND-000312
+Overall Score: 30.51 %
+Strengths: ['Meets the required experience of 2 years']
+Matched Required Skills: []
+Missing Required Skills: ['aws', 'communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: []
+Missing Preferred Skills: ['devops', 'microsoft azure', 'postgresql', 'sql', 'sql server']
+
+Rank 10
+Candidate: CAND-002114
+Overall Score: 28.25 %
+Strengths: ['Meets the required experience of 2 years']
+Matched Required Skills: []
+Missing Required Skills: ['aws', 'communication', 'react', 'redux', 'typescript']
+Matched Preferred Skills: []
+Missing Preferred Skills: ['devops', 'microsoft azure', 'postgresql', 'sql', 'sql server']
