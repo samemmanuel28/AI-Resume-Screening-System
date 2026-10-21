@@ -1,10 +1,13 @@
 import importlib
+import os
+import secrets
 import sys
 from pathlib import Path
 from typing import List
 
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import text, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -14,7 +17,7 @@ from pydantic import ValidationError
 import models
 import schemas
 from database import engine, Base, get_db
-from security import hash_password, verify_password, create_access_token, get_current_user
+from security import hash_password, verify_password, create_access_token, require_recruiter
 
 # ---------- Sam's ML pipeline ----------
 # Where the backend looks for run_resume_screening(candidates, job).
@@ -103,6 +106,48 @@ def build_results(db: Session, job_id: str, limit: int) -> list:
     return results
 
 
+def score_and_save(db: Session, job: models.Job, candidates: list) -> list:
+    """Run Sam's pipeline for these candidates against one job, check the output and save it.
+    Re-scoring the same job-candidate pair updates its row instead of duplicating it.
+    Raises HTTPException if the pipeline is unavailable, fails, or returns the wrong format."""
+    run_resume_screening = get_ranking_function()
+    if run_resume_screening is None:
+        raise HTTPException(status_code=503, detail=f"ML pipeline not available: {_pipeline['error']}")
+
+    try:
+        output = run_resume_screening([candidate_to_dict(c) for c in candidates], job_to_dict(job))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"ML pipeline failed: {e}")
+    if isinstance(output, dict):
+        output = [output]
+
+    try:
+        results = [schemas.PipelineOutput.model_validate(r) for r in output]
+    except ValidationError as e:
+        raise HTTPException(status_code=500, detail=f"ML pipeline output doesn't match the agreed format: {e}")
+
+    # candidate_name and rank are not stored; they are rebuilt when results are read
+    scored_ids = {c.candidate_id for c in candidates}
+    rows = []
+    for result in results:
+        if result.candidate_id not in scored_ids:
+            continue
+        data = result.model_dump()
+        row = {"job_id": job.job_id, "candidate_id": result.candidate_id}
+        row.update({f: data[f] for f in RESULT_FIELDS})
+        rows.append(row)
+
+    if rows:
+        stmt = pg_insert(models.Ranking).values(rows)
+        stmt = stmt.on_conflict_do_update(
+            constraint="uq_ranking_job_candidate",
+            set_={**{f: stmt.excluded[f] for f in RESULT_FIELDS}, "updated_at": func.now()},
+        )
+        db.execute(stmt)
+        db.commit()
+    return results
+
+
 # ---------- Health ----------
 
 @app.get("/")
@@ -131,7 +176,7 @@ def test_db_connection():
 # ---------- Jobs ----------
 
 @app.post("/jobs", response_model=schemas.JobResponse)
-def create_job(job: schemas.JobCreate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def create_job(job: schemas.JobCreate, db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     if job.error:
         raise HTTPException(status_code=400, detail=job.error)
     if db.query(models.Job).filter(models.Job.job_id == job.job_id).first():
@@ -146,7 +191,7 @@ def create_job(job: schemas.JobCreate, db: Session = Depends(get_db), current_us
 
 @app.post("/jobs/bulk", status_code=status.HTTP_201_CREATED)
 def create_jobs_bulk(jobs: List[schemas.JobCreate], update_existing: bool = False,
-                       db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+                       db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     """Insert many records at once. Existing IDs are skipped, or overwritten with ?update_existing=true
     (useful after the parser improves). Updated records keep their old rankings until the job is re-ranked."""
     incoming_ids = [x.job_id for x in jobs]
@@ -205,7 +250,7 @@ def get_job_by_id(job_id: str, db: Session = Depends(get_db)):
 
 
 @app.put("/jobs/{job_id}", response_model=schemas.JobResponse)
-def update_job(job_id: str, job_update: schemas.JobCreate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def update_job(job_id: str, job_update: schemas.JobCreate, db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     db_job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
     if not db_job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -219,7 +264,7 @@ def update_job(job_id: str, job_update: schemas.JobCreate, db: Session = Depends
 
 
 @app.delete("/jobs/{job_id}")
-def delete_job(job_id: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def delete_job(job_id: str, db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     db_job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
     if not db_job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -233,7 +278,7 @@ def delete_job(job_id: str, db: Session = Depends(get_db), current_user: dict = 
 # ---------- Candidates ----------
 
 @app.post("/candidates", response_model=schemas.CandidateResponse)
-def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     if candidate.error:
         raise HTTPException(status_code=400, detail=candidate.error)
     if db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate.candidate_id).first():
@@ -248,7 +293,7 @@ def create_candidate(candidate: schemas.CandidateCreate, db: Session = Depends(g
 
 @app.post("/candidates/bulk", status_code=status.HTTP_201_CREATED)
 def create_candidates_bulk(candidates: List[schemas.CandidateCreate], update_existing: bool = False,
-                       db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+                       db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     """Insert many records at once. Existing IDs are skipped, or overwritten with ?update_existing=true
     (useful after the parser improves). Updated records keep their old rankings until the job is re-ranked."""
     incoming_ids = [x.candidate_id for x in candidates]
@@ -294,12 +339,14 @@ def create_candidates_bulk(candidates: List[schemas.CandidateCreate], update_exi
 
 
 @app.get("/candidates", response_model=List[schemas.CandidateResponse])
-def get_all_candidates(skip: int = 0, limit: int = 50, db: Session = Depends(get_db)):
+def get_all_candidates(skip: int = 0, limit: int = 50, db: Session = Depends(get_db),
+                       current_user: dict = Depends(require_recruiter)):
     return db.query(models.Candidate).order_by(models.Candidate.id).offset(skip).limit(limit).all()
 
 
 @app.get("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
-def get_candidate_by_id(candidate_id: str, db: Session = Depends(get_db)):
+def get_candidate_by_id(candidate_id: str, db: Session = Depends(get_db),
+                        current_user: dict = Depends(require_recruiter)):
     candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -307,7 +354,7 @@ def get_candidate_by_id(candidate_id: str, db: Session = Depends(get_db)):
 
 
 @app.put("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
-def update_candidate(candidate_id: str, candidate_update: schemas.CandidateCreate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def update_candidate(candidate_id: str, candidate_update: schemas.CandidateCreate, db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     db_candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
     if not db_candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -321,7 +368,7 @@ def update_candidate(candidate_id: str, candidate_update: schemas.CandidateCreat
 
 
 @app.delete("/candidates/{candidate_id}")
-def delete_candidate(candidate_id: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def delete_candidate(candidate_id: str, db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     db_candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
     if not db_candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -336,7 +383,7 @@ def delete_candidate(candidate_id: str, db: Session = Depends(get_db), current_u
 
 @app.post("/jobs/{job_id}/rank", response_model=List[schemas.RankingResult])
 def rank_candidates_for_job(job_id: str, request: schemas.RankRequest = schemas.RankRequest(), limit: int = 50,
-                            db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+                            db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -348,51 +395,15 @@ def rank_candidates_for_job(job_id: str, request: schemas.RankRequest = schemas.
     if not candidates:
         raise HTTPException(status_code=404, detail="No candidates found to rank")
 
-    run_resume_screening = get_ranking_function()
-    if run_resume_screening is None:
-        raise HTTPException(status_code=503, detail=f"ML pipeline not available: {_pipeline['error']}")
+    score_and_save(db, job, candidates)
 
-    # 1. Run Sam's pipeline on Sannidhi's cleaned data
-    try:
-        output = run_resume_screening([candidate_to_dict(c) for c in candidates], job_to_dict(job))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"ML pipeline failed: {e}")
-    if isinstance(output, dict):
-        output = [output]
-
-    # 2. Check every result has exactly the fields Sam's pipeline is agreed to return
-    try:
-        results = [schemas.PipelineOutput.model_validate(r) for r in output]
-    except ValidationError as e:
-        raise HTTPException(status_code=500, detail=f"ML pipeline output doesn't match the agreed format: {e}")
-
-    # 3. Save one row per candidate; re-ranking the same pair updates it instead of duplicating
-    #    (candidate_name and rank are not stored; they are rebuilt when results are read)
-    ranked_ids = {c.candidate_id for c in candidates}
-    rows = []
-    for result in results:
-        if result.candidate_id not in ranked_ids:
-            continue
-        data = result.model_dump()
-        row = {"job_id": job_id, "candidate_id": result.candidate_id}
-        row.update({f: data[f] for f in RESULT_FIELDS})
-        rows.append(row)
-
-    if rows:
-        stmt = pg_insert(models.Ranking).values(rows)
-        stmt = stmt.on_conflict_do_update(
-            constraint="uq_ranking_job_candidate",
-            set_={**{f: stmt.excluded[f] for f in RESULT_FIELDS}, "updated_at": func.now()},
-        )
-        db.execute(stmt)
-        db.commit()
-
-    # 4. Return the stored results in Sam's exact output format
+    # Return the stored results in Sam's exact output format
     return build_results(db, job_id, limit)
 
 
 @app.get("/jobs/{job_id}/rankings", response_model=List[schemas.RankingResult])
-def get_job_rankings(job_id: str, limit: int = 50, db: Session = Depends(get_db)):
+def get_job_rankings(job_id: str, limit: int = 50, db: Session = Depends(get_db),
+                     current_user: dict = Depends(require_recruiter)):
     if not db.query(models.Job).filter(models.Job.job_id == job_id).first():
         raise HTTPException(status_code=404, detail="Job not found")
     return build_results(db, job_id, limit)
@@ -402,6 +413,14 @@ def get_job_rankings(job_id: str, limit: int = 50, db: Session = Depends(get_db)
 
 @app.post("/auth/signup", response_model=schemas.UserResponse)
 def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    """Create a recruiter account. Requires the invite code set in the RECRUITER_INVITE_CODE
+    environment variable, so candidates can't give themselves recruiter access.
+    If the variable isn't set, sign-up is disabled (existing accounts can still log in)."""
+    invite_code = os.getenv("RECRUITER_INVITE_CODE")
+    if not invite_code:
+        raise HTTPException(status_code=403, detail="Recruiter sign-up is disabled")
+    if not user.invite_code or not secrets.compare_digest(user.invite_code, invite_code):
+        raise HTTPException(status_code=403, detail="Invalid invite code")
     if db.query(models.User).filter(models.User.email == user.email).first():
         raise HTTPException(status_code=400, detail="Email already registered")
 
@@ -559,23 +578,68 @@ def save_and_clean(db: Session, upload_type: str, raw_text: str, filename: Optio
     return upload
 
 
+def candidate_match(db: Session, upload: models.Upload) -> Optional[dict]:
+    """The candidate's own stored score for the job they applied to (no rank, no other candidates)."""
+    if upload.upload_type != "resume" or not upload.candidate_id or not upload.applied_job_id:
+        return None
+    row = (
+        db.query(models.Ranking, models.Job.title)
+        .join(models.Job, models.Job.job_id == models.Ranking.job_id)
+        .filter(models.Ranking.job_id == upload.applied_job_id,
+                models.Ranking.candidate_id == upload.candidate_id)
+        .first()
+    )
+    if not row:
+        return None
+    ranking, job_title = row
+    match = {"job_id": ranking.job_id, "job_title": job_title}
+    match.update({f: getattr(ranking, f) for f in RESULT_FIELDS})
+    return match
+
+
+def upload_result(db: Session, upload: models.Upload, match_error: Optional[str] = None) -> dict:
+    result = schemas.UploadStatus.model_validate(upload).model_dump()
+    result["match"] = candidate_match(db, upload)
+    result["match_error"] = match_error
+    return result
+
+
+def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], job_id: Optional[str]) -> dict:
+    """Store and clean the resume, then score this one candidate against the job they applied to."""
+    upload = save_and_clean(db, "resume", raw_text, filename=filename, applied_job_id=job_id)
+
+    match_error = None
+    if upload.status == "processed" and job_id:
+        job = db.query(models.Job).filter(models.Job.job_id == job_id).first()
+        candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == upload.candidate_id).first()
+        try:
+            score_and_save(db, job, [candidate])
+        except HTTPException as e:
+            # The resume itself is saved; only the score is missing. Recruiters can rank the job later.
+            db.rollback()
+            match_error = f"Your resume was saved, but the match score could not be calculated right now ({e.detail})."
+    return upload_result(db, upload, match_error)
+
+
 # ---------- Frontend (Chinmay) ----------
 
-@app.post("/uploads/resume", response_model=schemas.UploadStatus, status_code=status.HTTP_201_CREATED)
+@app.post("/uploads/resume", response_model=schemas.UploadResult, status_code=status.HTTP_201_CREATED)
 async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Form(None),
                         db: Session = Depends(get_db)):
     """A candidate uploads their resume PDF, optionally for a specific job. No login needed.
-    The response already says whether cleaning succeeded (processed) or why it failed."""
+    The response says whether cleaning succeeded (processed) or why it failed, and, when a job
+    was chosen, includes the candidate's own match score and explanation (never their rank)."""
     if job_id and not db.query(models.Job).filter(models.Job.job_id == job_id).first():
         raise HTTPException(status_code=404, detail="Job not found")
 
     raw_text = await read_pdf_upload(file)
-    return save_and_clean(db, "resume", raw_text, filename=file.filename, applied_job_id=job_id)
+    # Cleaning and scoring are slow, blocking work: run them off the event loop so other requests keep flowing
+    return await run_in_threadpool(finish_resume_upload, db, raw_text, file.filename, job_id)
 
 
 @app.post("/uploads/job", response_model=schemas.UploadStatus, status_code=status.HTTP_201_CREATED)
 async def upload_job(file: Optional[UploadFile] = File(None), text: Optional[str] = Form(None),
-                     db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+                     db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     """A recruiter uploads a JD as a PDF or pastes it as text. Login required."""
     if file is not None and file.filename:
         raw_text = await read_pdf_upload(file)
@@ -589,12 +653,14 @@ async def upload_job(file: Optional[UploadFile] = File(None), text: Optional[str
     return save_and_clean(db, "job", raw_text, filename=filename)
 
 
-@app.get("/uploads/{upload_id}", response_model=schemas.UploadStatus)
+@app.get("/uploads/{upload_id}", response_model=schemas.UploadResult)
 def get_upload_status(upload_id: str, db: Session = Depends(get_db)):
+    """Status of an upload. The upload_id works as a private receipt: for a resume uploaded for a job,
+    it also returns that candidate's own match score and explanation."""
     upload = db.query(models.Upload).filter(models.Upload.upload_id == upload_id).first()
     if not upload:
         raise HTTPException(status_code=404, detail="Upload not found")
-    return upload
+    return upload_result(db, upload)
 
 
 # ---------- Maintenance ----------
@@ -602,7 +668,7 @@ def get_upload_status(upload_id: str, db: Session = Depends(get_db)):
 @app.get("/uploads", response_model=List[schemas.UploadStatus])
 def list_uploads(upload_type: Optional[str] = None, upload_status: Optional[str] = None,
                  skip: int = 0, limit: int = 50,
-                 db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+                 db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     """All uploads, newest first. Filter with ?upload_type=resume|job and ?upload_status=pending|processed|failed."""
     query = db.query(models.Upload)
     if upload_type:
@@ -614,7 +680,7 @@ def list_uploads(upload_type: Optional[str] = None, upload_status: Optional[str]
 
 @app.post("/uploads/process")
 def process_uploads(upload_type: Optional[str] = None, include_failed: bool = False, limit: int = 100,
-                    db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+                    db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
     """Re-run cleaning on stored raw uploads: pending ones (e.g. the cleaning code was unavailable),
     plus failed ones with ?include_failed=true (e.g. after the parser was improved)."""
     if CLEANERS is None:
@@ -632,4 +698,4 @@ def process_uploads(upload_type: Optional[str] = None, include_failed: bool = Fa
         db.commit()
         counts[upload.status] = counts.get(upload.status, 0) + 1
 
-    return {"checked": len(uploads), **counts}
+    return {"checked": len(uploads), **counts}

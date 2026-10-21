@@ -43,3 +43,12 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
         return {"email": email, "role": payload.get("role")}
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+RECRUITER_ROLES = {"recruiter", "admin"}
+
+
+def require_recruiter(current_user: dict = Depends(get_current_user)):
+    """Only signed-in recruiters (or admins) may see candidate data and rankings."""
+    if current_user.get("role") not in RECRUITER_ROLES:
+        raise HTTPException(status_code=403, detail="Recruiter access required")
+    return current_user

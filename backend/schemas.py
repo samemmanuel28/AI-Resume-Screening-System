@@ -113,6 +113,7 @@ class RankRequest(BaseModel):
 class UserCreate(BaseModel):
     email: str
     password: str
+    invite_code: Optional[str] = None     # must match RECRUITER_INVITE_CODE on the server
 
 
 class UserResponse(BaseModel):
@@ -163,3 +164,26 @@ class PendingUpload(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ---------- What a candidate sees about their own application ----------
+
+class CandidateMatch(BaseModel):
+    """A candidate's own score for the job they applied to: Sam's output without rank or other candidates."""
+    job_id: str
+    job_title: str
+    overall_score: float
+    score_breakdown: ScoreBreakdown
+    matched_required_skills: List[str]
+    missing_required_skills: List[str]
+    matched_preferred_skills: List[str]
+    missing_preferred_skills: List[str]
+    candidate_experience: Optional[float] = None
+    required_experience: Optional[float] = None
+    explanation: Explanation
+
+
+class UploadResult(UploadStatus):
+    """Upload status plus, for a resume uploaded for a job, the candidate's own match."""
+    match: Optional[CandidateMatch] = None
+    match_error: Optional[str] = None     # why no match could be calculated (e.g. ML pipeline unavailable)
