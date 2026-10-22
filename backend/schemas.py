@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel
 from typing import List, Optional
 
@@ -56,6 +57,7 @@ class CandidateCreate(CandidateBase):
 
 class CandidateResponse(CandidateBase):
     id: int
+    uploaded_at: Optional[datetime] = None   # when the candidate uploaded their resume (None for bulk-imported records)
 
     class Config:
         from_attributes = True
@@ -102,6 +104,7 @@ class RankingResult(PipelineOutput):
     """What the frontend receives: the same fields, with name and rank always filled in."""
     candidate_name: str
     rank: int
+    uploaded_at: Optional[datetime] = None   # when the candidate uploaded their resume (None for bulk-imported records)
 
 
 class RankRequest(BaseModel):
@@ -133,8 +136,6 @@ class Token(BaseModel):
 
 
 # ---------- Raw uploads ----------
-
-from datetime import datetime
 
 
 class UploadStatus(BaseModel):

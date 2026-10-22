@@ -86,6 +86,26 @@ def candidate_to_dict(candidate: models.Candidate) -> dict:
     return {f: getattr(candidate, f) for f in CANDIDATE_FIELDS}
 
 
+def resume_upload_times(db: Session, candidate_ids: list) -> dict:
+    """candidate_id -> when that candidate's resume was uploaded (latest upload if more than one).
+    Candidates added through the bulk endpoints have no upload, so they're simply missing here."""
+    if not candidate_ids:
+        return {}
+    rows = (
+        db.query(models.Upload.candidate_id, func.max(models.Upload.created_at))
+        .filter(models.Upload.upload_type == "resume", models.Upload.candidate_id.in_(candidate_ids))
+        .group_by(models.Upload.candidate_id)
+        .all()
+    )
+    return dict(rows)
+
+
+def candidate_response(candidate: models.Candidate, uploaded_at=None) -> dict:
+    data = schemas.CandidateResponse.model_validate(candidate).model_dump()
+    data["uploaded_at"] = uploaded_at
+    return data
+
+
 def build_results(db: Session, job_id: str, limit: int) -> list:
     """Stored rankings for a job, best first, in the exact shape of Sam's output."""
     rows = (
@@ -103,6 +123,9 @@ def build_results(db: Session, job_id: str, limit: int) -> list:
         result["candidate_name"] = candidate_name
         result["rank"] = position
         results.append(result)
+    times = resume_upload_times(db, [r["candidate_id"] for r in results])
+    for result in results:
+        result["uploaded_at"] = times.get(result["candidate_id"])
     return results
 
 
@@ -341,7 +364,9 @@ def create_candidates_bulk(candidates: List[schemas.CandidateCreate], update_exi
 @app.get("/candidates", response_model=List[schemas.CandidateResponse])
 def get_all_candidates(skip: int = 0, limit: int = 50, db: Session = Depends(get_db),
                        current_user: dict = Depends(require_recruiter)):
-    return db.query(models.Candidate).order_by(models.Candidate.id).offset(skip).limit(limit).all()
+    candidates = db.query(models.Candidate).order_by(models.Candidate.id).offset(skip).limit(limit).all()
+    times = resume_upload_times(db, [c.candidate_id for c in candidates])
+    return [candidate_response(c, times.get(c.candidate_id)) for c in candidates]
 
 
 @app.get("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
@@ -350,7 +375,8 @@ def get_candidate_by_id(candidate_id: str, db: Session = Depends(get_db),
     candidate = db.query(models.Candidate).filter(models.Candidate.candidate_id == candidate_id).first()
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
-    return candidate
+    times = resume_upload_times(db, [candidate.candidate_id])
+    return candidate_response(candidate, times.get(candidate.candidate_id))
 
 
 @app.put("/candidates/{candidate_id}", response_model=schemas.CandidateResponse)
