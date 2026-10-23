@@ -119,6 +119,11 @@ class UserCreate(BaseModel):
     invite_code: Optional[str] = None     # must match RECRUITER_INVITE_CODE on the server
 
 
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
 class UserResponse(BaseModel):
     id: int
     email: str

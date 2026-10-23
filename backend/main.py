@@ -3,9 +3,9 @@ import os
 import secrets
 import sys
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Body, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import text, func
@@ -474,7 +474,17 @@ def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/login", response_model=schemas.Token)
-def login(email: str, password: str, db: Session = Depends(get_db)):
+def login(credentials: Optional[schemas.LoginRequest] = Body(None),
+          email: Optional[str] = Query(None, include_in_schema=False),
+          password: Optional[str] = Query(None, include_in_schema=False),
+          db: Session = Depends(get_db)):
+    """Log in with {"email": ..., "password": ...} in the request body.
+    Credentials in the URL (?email=&password=) are still accepted for older frontend copies,
+    but are deprecated: URLs can end up in server logs. Remove this fallback once everyone has updated."""
+    if credentials is not None:
+        email, password = credentials.email, credentials.password
+    if not email or not password:
+        raise HTTPException(status_code=422, detail="Email and password are required")
     user = db.query(models.User).filter(models.User.email == email).first()
     if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
