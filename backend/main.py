@@ -449,6 +449,9 @@ def get_job_rankings(job_id: str, limit: int = 50, db: Session = Depends(get_db)
 
 # ---------- Auth ----------
 
+MIN_PASSWORD_LENGTH = 8   # applies to new accounts; existing accounts keep their passwords
+
+
 @app.post("/auth/signup", response_model=schemas.UserResponse)
 def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
     """Create a recruiter account. Requires the invite code set in the RECRUITER_INVITE_CODE
@@ -459,6 +462,8 @@ def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Recruiter sign-up is disabled")
     if not user.invite_code or not secrets.compare_digest(user.invite_code, invite_code):
         raise HTTPException(status_code=403, detail="Invalid invite code")
+    if len(user.password) < MIN_PASSWORD_LENGTH:
+        raise HTTPException(status_code=422, detail=f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
     if db.query(models.User).filter(models.User.email == user.email).first():
         raise HTTPException(status_code=400, detail="Email already registered")
 
