@@ -259,6 +259,13 @@ def create_jobs_bulk(jobs: List[schemas.JobCreate], update_existing: bool = Fals
     }
 
 
+# Totals for the frontend's page controls ("Page 3 of 30", Last page).
+# Declared before /jobs/{job_id} and /candidates/{candidate_id} so "count" isn't read as an ID.
+@app.get("/jobs/count")
+def count_jobs(db: Session = Depends(get_db)):
+    return {"total": db.query(func.count(models.Job.id)).scalar()}
+
+
 @app.get("/jobs", response_model=List[schemas.JobResponse])
 def get_all_jobs(skip: int = 0, limit: int = 50, db: Session = Depends(get_db)):
     return db.query(models.Job).order_by(models.Job.id).offset(skip).limit(limit).all()
@@ -359,6 +366,11 @@ def create_candidates_bulk(candidates: List[schemas.CandidateCreate], update_exi
         "updated": updated,
         "skipped": skipped,
     }
+
+
+@app.get("/candidates/count")
+def count_candidates(db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
+    return {"total": db.query(func.count(models.Candidate.id)).scalar()}
 
 
 @app.get("/candidates", response_model=List[schemas.CandidateResponse])
