@@ -1,14 +1,20 @@
 import importlib
+import math
 import os
+import re
 import secrets
 import sys
+import threading
+import time
+from collections import defaultdict, deque
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import FastAPI, Depends, HTTPException, status, Body, Query
+from fastapi import FastAPI, Depends, HTTPException, status, Body, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy import text, func
+from sqlalchemy import text, func, or_, cast, String
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -16,7 +22,7 @@ from pydantic import ValidationError
 
 import models
 import schemas
-from database import engine, Base, get_db
+from database import engine, Base, get_db, SessionLocal
 from security import hash_password, verify_password, create_access_token, require_recruiter
 
 # ---------- Sam's ML pipeline ----------
@@ -58,6 +64,27 @@ app.add_middleware(
 )
 
 Base.metadata.create_all(bind=engine)
+
+
+def upgrade_schema() -> None:
+    """create_all() only creates missing tables; it never adds columns to existing ones.
+    These statements add the newer columns to the live database once. Existing rows are kept,
+    and each statement does nothing if the column is already there."""
+    statements = [
+        "ALTER TABLE rankings ADD COLUMN IF NOT EXISTS status VARCHAR NOT NULL DEFAULT 'new'",
+        "ALTER TABLE rankings ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ",
+        "CREATE INDEX IF NOT EXISTS ix_rankings_status ON rankings (status)",
+        "ALTER TABLE uploads ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ",
+    ]
+    try:
+        with engine.begin() as conn:
+            for statement in statements:
+                conn.execute(text(statement))
+    except Exception as e:   # the API still starts; the affected features report errors instead
+        print(f"Schema upgrade skipped: {type(e).__name__}: {e}")
+
+
+upgrade_schema()
 
 
 # ---------- Helpers ----------
@@ -122,6 +149,7 @@ def build_results(db: Session, job_id: str, limit: int) -> list:
         result.update({f: getattr(ranking, f) for f in RESULT_FIELDS})
         result["candidate_name"] = candidate_name
         result["rank"] = position
+        result["status"] = ranking.status or "new"
         results.append(result)
     times = resume_upload_times(db, [r["candidate_id"] for r in results])
     for result in results:
@@ -368,15 +396,45 @@ def create_candidates_bulk(candidates: List[schemas.CandidateCreate], update_exi
     }
 
 
+def candidate_search(query, q: Optional[str]):
+    """Filter candidates by name, candidate ID or skill (case-insensitive, partial match)."""
+    if not q or not q.strip():
+        return query
+    term = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    like = f"%{term}%"
+    return query.filter(or_(
+        models.Candidate.name.ilike(like, escape="\\"),
+        models.Candidate.candidate_id.ilike(like, escape="\\"),
+        cast(models.Candidate.skills, String).ilike(like, escape="\\"),
+    ))
+
+
 @app.get("/candidates/count")
-def count_candidates(db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
-    return {"total": db.query(func.count(models.Candidate.id)).scalar()}
+def count_candidates(q: Optional[str] = None, db: Session = Depends(get_db),
+                     current_user: dict = Depends(require_recruiter)):
+    return {"total": candidate_search(db.query(func.count(models.Candidate.id)), q).scalar()}
+
+
+@app.get("/candidates/ids")
+def list_candidate_ids(unranked_for: Optional[str] = None, db: Session = Depends(get_db),
+                       current_user: dict = Depends(require_recruiter)):
+    """Just the candidate IDs, for ranking in batches. With ?unranked_for=<job_id>, only candidates
+    who have not been ranked for that job yet."""
+    query = db.query(models.Candidate.candidate_id)
+    if unranked_for:
+        if not db.query(models.Job).filter(models.Job.job_id == unranked_for).first():
+            raise HTTPException(status_code=404, detail="Job not found")
+        ranked = db.query(models.Ranking.candidate_id).filter(models.Ranking.job_id == unranked_for)
+        query = query.filter(~models.Candidate.candidate_id.in_(ranked))
+    ids = [cid for (cid,) in query.order_by(models.Candidate.id).all()]
+    return {"candidate_ids": ids, "total": len(ids)}
 
 
 @app.get("/candidates", response_model=List[schemas.CandidateResponse])
-def get_all_candidates(skip: int = 0, limit: int = 50, db: Session = Depends(get_db),
+def get_all_candidates(skip: int = 0, limit: int = 50, q: Optional[str] = None, db: Session = Depends(get_db),
                        current_user: dict = Depends(require_recruiter)):
-    candidates = db.query(models.Candidate).order_by(models.Candidate.id).offset(skip).limit(limit).all()
+    """Candidates, paginated. ?q= searches name, candidate ID and skills."""
+    candidates = candidate_search(db.query(models.Candidate), q).order_by(models.Candidate.id).offset(skip).limit(limit).all()
     times = resume_upload_times(db, [c.candidate_id for c in candidates])
     return [candidate_response(c, times.get(c.candidate_id)) for c in candidates]
 
@@ -447,7 +505,69 @@ def get_job_rankings(job_id: str, limit: int = 50, db: Session = Depends(get_db)
     return build_results(db, job_id, limit)
 
 
+RANKING_STATUSES = ("new", "shortlisted", "rejected")
+
+
+@app.patch("/jobs/{job_id}/rankings/{candidate_id}/status")
+def update_ranking_status(job_id: str, candidate_id: str, update: schemas.StatusUpdate,
+                          db: Session = Depends(get_db), current_user: dict = Depends(require_recruiter)):
+    """A recruiter marks a ranked candidate as shortlisted or rejected for one job (or back to new)."""
+    if update.status not in RANKING_STATUSES:
+        raise HTTPException(status_code=422, detail=f"Status must be one of: {', '.join(RANKING_STATUSES)}")
+    ranking = (db.query(models.Ranking)
+               .filter(models.Ranking.job_id == job_id, models.Ranking.candidate_id == candidate_id).first())
+    if not ranking:
+        raise HTTPException(status_code=404, detail="This candidate hasn't been ranked for this job")
+    ranking.status = update.status
+    ranking.status_updated_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"job_id": job_id, "candidate_id": candidate_id, "status": ranking.status,
+            "status_updated_at": ranking.status_updated_at}
+
+
 # ---------- Auth ----------
+
+# Failed sign-ins are counted in memory per email and per IP address. After too many failures in the
+# window, further attempts are refused with 429 until the oldest failure is older than the window.
+# The count resets when the server restarts, which is acceptable for a single small server.
+LOGIN_WINDOW_SECONDS = 15 * 60
+LOGIN_MAX_FAILURES_PER_EMAIL = 5
+LOGIN_MAX_FAILURES_PER_IP = 20
+_failed_logins = defaultdict(deque)
+_failed_logins_lock = threading.Lock()
+
+
+def _recent_failures(key: str, now: float) -> deque:
+    attempts = _failed_logins[key]
+    while attempts and now - attempts[0] > LOGIN_WINDOW_SECONDS:
+        attempts.popleft()
+    return attempts
+
+
+def check_login_allowed(email: str, ip: str) -> None:
+    now = time.monotonic()
+    with _failed_logins_lock:
+        for key, limit in ((f"email:{email}", LOGIN_MAX_FAILURES_PER_EMAIL), (f"ip:{ip}", LOGIN_MAX_FAILURES_PER_IP)):
+            attempts = _recent_failures(key, now)
+            if len(attempts) >= limit:
+                wait = LOGIN_WINDOW_SECONDS - (now - attempts[0])
+                minutes = max(1, math.ceil(wait / 60))
+                raise HTTPException(status_code=429,
+                                    detail=f"Too many failed sign-in attempts. Try again in {minutes} minute{'s' if minutes != 1 else ''}.",
+                                    headers={"Retry-After": str(int(wait) + 1)})
+
+
+def record_login_failure(email: str, ip: str) -> None:
+    now = time.monotonic()
+    with _failed_logins_lock:
+        for key in (f"email:{email}", f"ip:{ip}"):
+            _recent_failures(key, now).append(now)
+
+
+def clear_login_failures(email: str) -> None:
+    with _failed_logins_lock:
+        _failed_logins.pop(f"email:{email}", None)
+
 
 MIN_PASSWORD_LENGTH = 8   # applies to new accounts; existing accounts keep their passwords
 
@@ -479,7 +599,8 @@ def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/login", response_model=schemas.Token)
-def login(credentials: Optional[schemas.LoginRequest] = Body(None),
+def login(request: Request,
+          credentials: Optional[schemas.LoginRequest] = Body(None),
           email: Optional[str] = Query(None, include_in_schema=False),
           password: Optional[str] = Query(None, include_in_schema=False),
           db: Session = Depends(get_db)):
@@ -490,9 +611,15 @@ def login(credentials: Optional[schemas.LoginRequest] = Body(None),
         email, password = credentials.email, credentials.password
     if not email or not password:
         raise HTTPException(status_code=422, detail="Email and password are required")
+    email_key = email.strip().lower()
+    # Render sits behind a proxy, so the caller's address is the first entry of X-Forwarded-For
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    check_login_allowed(email_key, ip)
     user = db.query(models.User).filter(models.User.email == email).first()
     if not user or not verify_password(password, user.hashed_password):
+        record_login_failure(email_key, ip)
         raise HTTPException(status_code=401, detail="Incorrect email or password")
+    clear_login_failures(email_key)
 
     token = create_access_token({"sub": user.email, "role": user.role})
     return {"access_token": token, "token_type": "bearer"}
@@ -506,8 +633,6 @@ def login(credentials: Optional[schemas.LoginRequest] = Body(None),
 
 import io
 import uuid
-from datetime import datetime, timezone
-from typing import Optional
 
 from fastapi import UploadFile, File, Form
 
@@ -557,6 +682,28 @@ async def read_pdf_upload(file: UploadFile) -> str:
         raise HTTPException(status_code=400, detail="Could not read this PDF")
 
 
+EMAIL_PATTERN = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def find_existing_candidate(db: Session, upload: models.Upload) -> Optional[str]:
+    """The candidate an earlier resume upload belongs to, if this resume is the same person:
+    the same email address appears in both resumes, or the text is identical.
+    Returns that candidate_id, or None for a new person."""
+    earlier = (db.query(models.Upload.candidate_id)
+               .join(models.Candidate, models.Candidate.candidate_id == models.Upload.candidate_id)
+               .filter(models.Upload.upload_type == "resume", models.Upload.status == "processed",
+                       models.Upload.id != upload.id))
+    match = EMAIL_PATTERN.search(upload.raw_text or "")
+    if match:
+        email = match.group(0).lower()
+        hit = (earlier.filter(func.strpos(func.lower(models.Upload.raw_text), email) > 0)
+               .order_by(models.Upload.created_at.desc()).first())
+        if hit:
+            return hit[0]
+    hit = earlier.filter(models.Upload.raw_text == upload.raw_text).order_by(models.Upload.created_at.desc()).first()
+    return hit[0] if hit else None
+
+
 def mark_failed(upload: models.Upload, message: str) -> None:
     upload.status = "failed"
     upload.error = message
@@ -586,6 +733,10 @@ def clean_upload(db: Session, upload: models.Upload) -> None:
     try:
         if upload.upload_type == "resume":
             cleaned = schemas.CandidateCreate.model_validate(result)
+            duplicate_of = find_existing_candidate(db, upload)
+            if duplicate_of and duplicate_of != cleaned.candidate_id:
+                cleaned.candidate_id = duplicate_of   # same person as an earlier upload: keep one candidate
+            upload.duplicate = duplicate_of is not None   # not stored; reported back in this response only
             existing = db.query(models.Candidate).filter(models.Candidate.candidate_id == cleaned.candidate_id).first()
             if existing:   # same resume uploaded again: refresh it with the latest cleaning
                 for field, value in cleaned.model_dump(exclude={"error"}).items():
@@ -612,7 +763,7 @@ def clean_upload(db: Session, upload: models.Upload) -> None:
 
 
 def save_and_clean(db: Session, upload_type: str, raw_text: str, filename: Optional[str] = None,
-                   applied_job_id: Optional[str] = None) -> models.Upload:
+                   applied_job_id: Optional[str] = None, consent: bool = False) -> models.Upload:
     # 1. Store the raw upload first, so it's kept even if cleaning fails
     upload = models.Upload(
         upload_id=f"UPL-{uuid.uuid4().hex[:12].upper()}",
@@ -620,6 +771,7 @@ def save_and_clean(db: Session, upload_type: str, raw_text: str, filename: Optio
         filename=filename,
         raw_text=raw_text,
         applied_job_id=applied_job_id,
+        consent_at=datetime.now(timezone.utc) if consent else None,
     )
     db.add(upload)
     db.commit()
@@ -654,12 +806,13 @@ def upload_result(db: Session, upload: models.Upload, match_error: Optional[str]
     result = schemas.UploadStatus.model_validate(upload).model_dump()
     result["match"] = candidate_match(db, upload)
     result["match_error"] = match_error
+    result["duplicate"] = bool(getattr(upload, "duplicate", False))
     return result
 
 
 def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], job_id: Optional[str]) -> dict:
     """Store and clean the resume, then score this one candidate against the job they applied to."""
-    upload = save_and_clean(db, "resume", raw_text, filename=filename, applied_job_id=job_id)
+    upload = save_and_clean(db, "resume", raw_text, filename=filename, applied_job_id=job_id, consent=True)
 
     match_error = None
     if upload.status == "processed" and job_id:
@@ -678,10 +831,14 @@ def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], jo
 
 @app.post("/uploads/resume", response_model=schemas.UploadResult, status_code=status.HTTP_201_CREATED)
 async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Form(None),
-                        db: Session = Depends(get_db)):
+                        consent: bool = Form(False), db: Session = Depends(get_db)):
     """A candidate uploads their resume PDF, optionally for a specific job. No login needed.
+    consent=true is required: the candidate (or, for a recruiter upload, the candidate via the recruiter)
+    agrees to the resume being processed and stored; the time is recorded on the upload.
     The response says whether cleaning succeeded (processed) or why it failed, and, when a job
     was chosen, includes the candidate's own match score and explanation (never their rank)."""
+    if not consent:
+        raise HTTPException(status_code=400, detail="Please agree to your resume being processed and stored before uploading.")
     if job_id and not db.query(models.Job).filter(models.Job.job_id == job_id).first():
         raise HTTPException(status_code=404, detail="Job not found")
 
@@ -714,6 +871,77 @@ def get_upload_status(upload_id: str, db: Session = Depends(get_db)):
     if not upload:
         raise HTTPException(status_code=404, detail="Upload not found")
     return upload_result(db, upload)
+
+
+# ---------- Privacy: data retention ----------
+# RETENTION_DAYS (environment variable) = how long uploaded resumes are kept. Unset or 0 = kept until deleted.
+# When set, resumes older than that are removed at startup, together with the candidate and their rankings
+# (unless the same candidate uploaded again more recently). Bulk-imported candidates have no upload and are never touched.
+
+def retention_days() -> int:
+    try:
+        return max(0, int(os.getenv("RETENTION_DAYS") or 0))
+    except ValueError:
+        return 0
+
+
+def purge_expired_resumes(db: Session, days: int, dry_run: bool = True) -> dict:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    old_uploads = (db.query(models.Upload)
+                   .filter(models.Upload.upload_type == "resume", models.Upload.created_at < cutoff).all())
+    old_ids = {u.candidate_id for u in old_uploads if u.candidate_id}
+    recent_ids = {cid for (cid,) in db.query(models.Upload.candidate_id).filter(
+        models.Upload.upload_type == "resume", models.Upload.created_at >= cutoff,
+        models.Upload.candidate_id.in_(old_ids))} if old_ids else set()
+    expired_ids = old_ids - recent_ids
+    rankings = (db.query(func.count(models.Ranking.id)).filter(models.Ranking.candidate_id.in_(expired_ids)).scalar()
+                if expired_ids else 0)
+    summary = {"retention_days": days, "cutoff": cutoff, "dry_run": dry_run,
+               "resume_uploads": len(old_uploads), "candidates": len(expired_ids), "rankings": rankings}
+    if not dry_run:
+        if expired_ids:
+            db.query(models.Ranking).filter(models.Ranking.candidate_id.in_(expired_ids)).delete(synchronize_session=False)
+            db.query(models.Candidate).filter(models.Candidate.candidate_id.in_(expired_ids)).delete(synchronize_session=False)
+        if old_uploads:
+            db.query(models.Upload).filter(models.Upload.id.in_([u.id for u in old_uploads])).delete(synchronize_session=False)
+        db.commit()
+    return summary
+
+
+@app.get("/privacy")
+def privacy_settings():
+    """Public: how long resumes are kept, so the upload form can tell candidates."""
+    days = retention_days()
+    return {"retention_days": days or None}
+
+
+@app.post("/admin/retention/purge")
+def purge_expired(dry_run: bool = True, days: Optional[int] = None, db: Session = Depends(get_db),
+                  current_user: dict = Depends(require_recruiter)):
+    """Remove resumes older than the retention period. Defaults to a dry run that only reports
+    what would be deleted; send ?dry_run=false to delete. ?days= overrides RETENTION_DAYS."""
+    days = days if days is not None else retention_days()
+    if not days or days < 1:
+        raise HTTPException(status_code=400, detail="Set RETENTION_DAYS on the server or pass ?days= (at least 1)")
+    return purge_expired_resumes(db, days, dry_run=dry_run)
+
+
+def purge_on_startup() -> None:
+    days = retention_days()
+    if not days:
+        return
+    db = SessionLocal()
+    try:
+        summary = purge_expired_resumes(db, days, dry_run=False)
+        print(f"Retention: removed {summary['resume_uploads']} resume uploads and {summary['candidates']} candidates older than {days} days")
+    except Exception as e:
+        db.rollback()
+        print(f"Retention purge skipped: {type(e).__name__}: {e}")
+    finally:
+        db.close()
+
+
+purge_on_startup()
 
 
 # ---------- Maintenance ----------

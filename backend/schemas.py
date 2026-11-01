@@ -105,6 +105,11 @@ class RankingResult(PipelineOutput):
     candidate_name: str
     rank: int
     uploaded_at: Optional[datetime] = None   # when the candidate uploaded their resume (None for bulk-imported records)
+    status: str = "new"                      # recruiter's decision: new / shortlisted / rejected
+
+
+class StatusUpdate(BaseModel):
+    status: str                              # new / shortlisted / rejected
 
 
 class RankRequest(BaseModel):
@@ -155,6 +160,7 @@ class UploadStatus(BaseModel):
     job_id: Optional[str] = None
     created_at: datetime
     processed_at: Optional[datetime] = None
+    consent_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -193,3 +199,4 @@ class UploadResult(UploadStatus):
     """Upload status plus, for a resume uploaded for a job, the candidate's own match."""
     match: Optional[CandidateMatch] = None
     match_error: Optional[str] = None     # why no match could be calculated (e.g. ML pipeline unavailable)
+    duplicate: bool = False               # this resume matched an existing candidate, whose profile was updated

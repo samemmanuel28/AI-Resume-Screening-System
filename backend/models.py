@@ -63,6 +63,11 @@ class Ranking(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+    # Recruiter's decision for this candidate on this job: new / shortlisted / rejected.
+    # Re-scoring a candidate never changes it.
+    status = Column(String, nullable=False, server_default="new", default="new", index=True)
+    status_updated_at = Column(DateTime(timezone=True))
+
 
 class User(Base):
     __tablename__ = "users"
@@ -94,3 +99,4 @@ class Upload(Base):
     job_id = Column(String)                                        # set when a cleaned JD is saved
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     processed_at = Column(DateTime(timezone=True))
+    consent_at = Column(DateTime(timezone=True))                   # resumes: when the candidate agreed to processing

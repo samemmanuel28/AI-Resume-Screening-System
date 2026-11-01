@@ -1,0 +1,4 @@
+job_id,candidate_id
+# One row per candidate a person judged a good fit for that job. Delete these example rows.
+# JOB-EXAMPLE-1,CAND-EXAMPLE-1
+# JOB-EXAMPLE-1,CAND-EXAMPLE-2
