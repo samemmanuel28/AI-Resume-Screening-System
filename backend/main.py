@@ -855,7 +855,8 @@ def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], jo
 async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Form(None),
                         consent: bool = Form(False), db: Session = Depends(get_db),
                         current_user: Optional[dict] = Depends(get_optional_user)):
-    """A candidate uploads their resume PDF, optionally for a specific job. No login needed.
+    """A candidate (or a recruiter on their behalf) uploads a resume PDF for a specific job. No login needed.
+    job_id is required: every application is for one job, so it always gets a match score.
     If a candidate account is signed in, the application is saved to that account (GET /me/applications).
     consent=true is required: the candidate (or, for a recruiter upload, the candidate via the recruiter)
     agrees to the resume being processed and stored; the time is recorded on the upload.
@@ -863,7 +864,10 @@ async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Fo
     was chosen, includes the candidate's own match score and explanation (never their rank)."""
     if not consent:
         raise HTTPException(status_code=400, detail="Please agree to your resume being processed and stored before uploading.")
-    if job_id and not db.query(models.Job).filter(models.Job.job_id == job_id).first():
+    if not job_id or not job_id.strip():
+        raise HTTPException(status_code=400, detail="Please select the job you're applying for.")
+    job_id = job_id.strip()
+    if not db.query(models.Job).filter(models.Job.job_id == job_id).first():
         raise HTTPException(status_code=404, detail="Job not found")
 
     raw_text = await read_pdf_upload(file)

@@ -645,6 +645,7 @@ function UploadPage({ initialJobId, isRecruiter, openRankings, auth, go }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [consent, setConsent] = useState(false);
+  const [jobMissing, setJobMissing] = useState(false);
   const [retentionDays, setRetentionDays] = useState(null);
 
   useEffect(() => {
@@ -661,6 +662,11 @@ function UploadPage({ initialJobId, isRecruiter, openRankings, auth, go }) {
   }
 
   async function upload() {
+    if (!jobId) {   // every application must be for a job
+      setJobMissing(true); setResult(null);
+      setError(isRecruiter ? 'Please select the job this candidate is applying for.' : "Please select the job you're applying for.");
+      return;
+    }
     setUploading(true); setError(''); setResult(null);
     const form = new FormData();
     form.append('file', file);
@@ -676,17 +682,18 @@ function UploadPage({ initialJobId, isRecruiter, openRankings, auth, go }) {
   return <>
     {isRecruiter
       ? <PageHeading eyebrow="ADD CANDIDATE" title="Add a candidate" description="Upload a candidate's resume yourself, for example a referral, a walk-in or a resume received by email, and see how they match a job."/>
-      : <PageHeading eyebrow="APPLY" title="Upload your resume" description="Choose a job and upload your resume. You'll see how well your resume matches the job and why."/>}
+      : <PageHeading eyebrow="APPLY" title="Upload your resume" description="Choose the job you're applying for and upload your resume. You'll see how well your resume matches the job and why."/>}
     <div className="upload-layout">
       <div className="upload-card">
         <div className="upload-icon"><FileUp size={25}/></div>
         <h2>{isRecruiter ? "Upload the candidate's resume" : 'Apply with your resume'}</h2>
         <p>Choose a text-based PDF resume (max 5 MB). Scanned or image-only PDFs cannot be read.</p>
-        <label className="field"><span>{isRecruiter ? 'Job to match against' : "Job you're applying for"}</span>
-          <select value={jobId} onChange={e => { setJobId(e.target.value); setResult(null); }} disabled={uploading}>
-            <option value="">{isRecruiter ? 'No specific job (add to candidates only)' : 'Not applying for a specific job'}</option>
+        <label className={`field ${jobMissing ? 'invalid' : ''}`}><span>{isRecruiter ? 'Job the candidate is applying for' : "Job you're applying for"} (required)</span>
+          <select value={jobId} required aria-invalid={jobMissing} onChange={e => { setJobId(e.target.value); setResult(null); if (e.target.value) { setJobMissing(false); setError(''); } }} disabled={uploading}>
+            <option value="">Select a job…</option>
             {jobs.map(j => <option key={j.job_id} value={j.job_id}>{j.title} ({j.job_id})</option>)}
           </select>
+          {jobMissing && <small className="field-error">{isRecruiter ? 'Please select the job this candidate is applying for.' : "Please select the job you're applying for."}</small>}
         </label>
         {jobsError && <small className="muted-text">Could not load jobs: {jobsError}</small>}
         <label className="drop-zone spaced-field">
@@ -715,7 +722,7 @@ function UploadPage({ initialJobId, isRecruiter, openRankings, auth, go }) {
         <div className="side-heading"><ShieldCheck size={17}/> How it works</div>
         <div className="side-point"><span>01</span><div><b>Upload</b><p>{isRecruiter ? "The candidate's resume PDF is sent to the screening system, which reads its text." : 'Your resume PDF is sent to the screening system, which reads its text.'}</p></div></div>
         <div className="side-point"><span>02</span><div><b>Profile</b><p>{isRecruiter ? 'Their skills, education and experience are extracted and the candidate is added to Candidates.' : 'Your skills, education and experience are extracted automatically.'}</p></div></div>
-        <div className="side-point"><span>03</span><div><b>Match score</b><p>{isRecruiter ? 'If you chose a job, they are scored and placed in that job\'s rankings straight away.' : 'If you chose a job, you see your score and what matched or is missing.'}</p></div></div>
+        <div className="side-point"><span>03</span><div><b>Match score</b><p>{isRecruiter ? 'They are scored for the job you selected and placed in its rankings straight away.' : 'You see your score for the job you selected, and what matched or is missing.'}</p></div></div>
         <CheckApplication isRecruiter={isRecruiter}/>
       </div>
     </div>

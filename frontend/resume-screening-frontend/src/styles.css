@@ -127,3 +127,7 @@
 .link-btn.inline{display:inline;font-size:inherit}
 .form-card .tabs button{flex:1}
 @media(max-width:900px){.apps-cols{grid-template-columns:minmax(0,1fr) 90px 24px}.apps-cols>:nth-child(2),.apps-cols>:nth-child(3){display:none}}
+
+/* ---- Job is required when applying ---- */
+.field.invalid select{border-color:#d9867d;outline:2px solid #f6d5d1}
+.field-error{display:block;color:#a4473d;font-size:11px;margin-top:6px}
