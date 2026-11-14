@@ -99,4 +99,5 @@ class Upload(Base):
     job_id = Column(String)                                        # set when a cleaned JD is saved
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     processed_at = Column(DateTime(timezone=True))
-    consent_at = Column(DateTime(timezone=True))                   # resumes: when the candidate agreed to processing
+    consent_at = Column(DateTime(timezone=True))
+    user_email = Column(String, index=True)                        # resumes: the signed-in candidate account that applied (None = applied without signing in)                   # resumes: when the candidate agreed to processing

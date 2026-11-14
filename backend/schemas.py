@@ -121,7 +121,8 @@ class RankRequest(BaseModel):
 class UserCreate(BaseModel):
     email: str
     password: str
-    invite_code: Optional[str] = None     # must match RECRUITER_INVITE_CODE on the server
+    invite_code: Optional[str] = None     # recruiters only: must match RECRUITER_INVITE_CODE on the server
+    role: str = "recruiter"               # "recruiter" (needs the invite code) or "candidate" (open sign-up)
 
 
 class LoginRequest(BaseModel):
@@ -141,6 +142,7 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+    role: str = "recruiter"               # lets the frontend show the candidate or the recruiter view
 
 
 
@@ -200,3 +202,4 @@ class UploadResult(UploadStatus):
     match: Optional[CandidateMatch] = None
     match_error: Optional[str] = None     # why no match could be calculated (e.g. ML pipeline unavailable)
     duplicate: bool = False               # this resume matched an existing candidate, whose profile was updated
+    applied_job_title: Optional[str] = None   # title of the job applied for, for the candidate's list of applications

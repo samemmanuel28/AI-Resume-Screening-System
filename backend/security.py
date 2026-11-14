@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta
+from typing import Optional
 from jose import jwt
 from passlib.context import CryptContext
 from dotenv import load_dotenv
@@ -43,6 +44,17 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
         return {"email": email, "role": payload.get("role")}
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+optional_scheme = HTTPBearer(auto_error=False)
+
+
+def get_optional_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(optional_scheme)):
+    """For endpoints that work with or without signing in: None when no token is sent.
+    A token that is sent but invalid or expired is still refused (401), so the caller knows to sign in again."""
+    if credentials is None:
+        return None
+    return get_current_user(credentials)
+
 
 RECRUITER_ROLES = {"recruiter", "admin"}
 

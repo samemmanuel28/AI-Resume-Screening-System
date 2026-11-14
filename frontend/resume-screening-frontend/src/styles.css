@@ -118,3 +118,12 @@
 .error-text{color:#a4473d}
 .table-foot{font-size:11px;margin:10px 2px 0}
 @media(max-width:760px){.status-tabs{flex-wrap:wrap}.small-field{width:100%}.search-count{padding:0}}
+
+/* ---- Candidate accounts: my applications ---- */
+.apps-cols{grid-template-columns:minmax(0,1.7fr) 150px 150px minmax(110px,1fr) 24px}
+.app-detail{padding:18px 20px 22px;background:#fafcf9;border-bottom:1px solid var(--line)}
+.app-detail .application-result{max-width:640px}
+.account-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;line-height:1.6;color:#6b7068;margin:14px 0 0}
+.link-btn.inline{display:inline;font-size:inherit}
+.form-card .tabs button{flex:1}
+@media(max-width:900px){.apps-cols{grid-template-columns:minmax(0,1fr) 90px 24px}.apps-cols>:nth-child(2),.apps-cols>:nth-child(3){display:none}}

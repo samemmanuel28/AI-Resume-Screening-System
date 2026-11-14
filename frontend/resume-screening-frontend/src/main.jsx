@@ -21,10 +21,12 @@ const PAGE_SIZE = 20;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 // recruiter: true = only shown to signed-in recruiters (the backend also refuses these to anyone else)
+// candidate: true = only shown to signed-in candidate accounts
 const nav = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'jobs', label: 'Jobs', icon: BriefcaseBusiness },
   { id: 'upload', label: 'Upload resume', recruiterLabel: 'Add candidate', icon: FileUp },
+  { id: 'applications', label: 'My applications', icon: FileText, candidate: true },
   { id: 'candidates', label: 'Candidates', icon: Users, recruiter: true },
   { id: 'rankings', label: 'Rankings', icon: Trophy, recruiter: true },
 ];
@@ -82,6 +84,9 @@ function App() {
   const [notice, setNotice] = useState('');
   const [token, setToken] = useState(() => readStored('rs_token'));
   const [email, setEmail] = useState(() => readStored('rs_email'));
+  const [role, setRole] = useState(() => readStored('rs_role') || 'recruiter');   // sessions saved before candidate accounts existed are recruiters
+  const isRecruiter = !!token && role !== 'candidate';
+  const isCandidate = !!token && role === 'candidate';
   const [rankingJobId, setRankingJobId] = useState('');
   const [applyJobId, setApplyJobId] = useState('');
   const [afterLogin, setAfterLogin] = useState('overview');
@@ -104,15 +109,17 @@ function App() {
 
   useEffect(() => { checkHealth(); }, []);
 
-  function signIn(newToken, newEmail) {
-    setToken(newToken); setEmail(newEmail);
-    writeStored('rs_token', newToken); writeStored('rs_email', newEmail);
+  function signIn(newToken, newEmail, newRole = 'recruiter') {
+    setToken(newToken); setEmail(newEmail); setRole(newRole);
+    writeStored('rs_token', newToken); writeStored('rs_email', newEmail); writeStored('rs_role', newRole);
     setNotice(`Signed in as ${newEmail}.`);
-    setPage(afterLogin);
+    const recruiterPages = ['candidates', 'rankings'], candidatePages = ['applications'];
+    if (newRole === 'candidate') setPage(recruiterPages.includes(afterLogin) || afterLogin === 'login' ? 'applications' : afterLogin);
+    else setPage(candidatePages.includes(afterLogin) || afterLogin === 'login' ? 'overview' : afterLogin);
   }
   const signOut = useCallback((message = 'Signed out.') => {
-    setToken(''); setEmail('');
-    writeStored('rs_token', ''); writeStored('rs_email', '');
+    setToken(''); setEmail(''); setRole('recruiter');
+    writeStored('rs_token', ''); writeStored('rs_email', ''); writeStored('rs_role', '');
     setNotice(message);
   }, []);
   // Called when a protected request returns 401 (missing or expired token)
@@ -124,7 +131,9 @@ function App() {
   function applyToJob(jobId) { setApplyJobId(jobId); go('upload'); }
 
   const current = nav.find(n => n.id === page);
-  const auth = { token, email, onAuthError, goSignIn };
+  // auth.token is the recruiter's token only, so every recruiter-only screen stays hidden from candidate accounts.
+  // auth.userToken is whoever is signed in (candidate or recruiter).
+  const auth = { token: isRecruiter ? token : '', userToken: token, email, role, isCandidate, onAuthError, goSignIn };
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
@@ -134,10 +143,10 @@ function App() {
         <button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button>
       </div>
       <div className="workspace-label">WORKSPACE</div>
-      <nav>{nav.filter(item => !item.recruiter || token).map(item => {
+      <nav>{nav.filter(item => (!item.recruiter || isRecruiter) && (!item.candidate || isCandidate)).map(item => {
         const Icon = item.icon;
         return <button key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => go(item.id)}>
-          <Icon size={18}/><span>{token && item.recruiterLabel ? item.recruiterLabel : item.label}</span>
+          <Icon size={18}/><span>{isRecruiter && item.recruiterLabel ? item.recruiterLabel : item.label}</span>
         </button>;
       })}</nav>
       <div className="sidebar-bottom">
@@ -145,7 +154,7 @@ function App() {
         <a className="docs-link" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">API documentation <ExternalLink size={14}/></a>
         <div className="user-row">
           <div className="avatar">{email ? email[0].toUpperCase() : '?'}</div>
-          <div className="user-text"><b>{email || 'Not signed in'}</b><small>{token ? 'Recruiter' : 'Sign in for recruiter actions'}</small></div>
+          <div className="user-text"><b>{email || 'Not signed in'}</b><small>{isRecruiter ? 'Recruiter' : isCandidate ? 'Candidate' : 'Sign in or create an account'}</small></div>
           {token
             ? <button className="user-action" title="Sign out" onClick={() => signOut()}><LogOut size={16}/></button>
             : <button className="user-action" title="Sign in" onClick={() => goSignIn(page)}><LogIn size={16}/></button>}
@@ -157,17 +166,18 @@ function App() {
     <main className="main">
       <header className="topbar">
         <button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20}/></button>
-        <div className="breadcrumb">Workspace <span>/</span> <b>{page === 'login' ? 'Sign in' : (token && current?.recruiterLabel) || current?.label || 'Overview'}</b></div>
+        <div className="breadcrumb">Workspace <span>/</span> <b>{page === 'login' ? 'Sign in' : (isRecruiter && current?.recruiterLabel) || current?.label || 'Overview'}</b></div>
         <div className="top-actions"><div className="env-pill"><span/> DEVELOPMENT</div><button className="icon-btn" title="Notifications"><Bell size={18}/></button><div className="top-avatar">{email ? email[0].toUpperCase() : '?'}</div></div>
       </header>
 
       <div className="content">
         {notice && <div className="notice"><CheckCircle2 size={16}/>{notice}<button onClick={() => setNotice('')}><X size={15}/></button></div>}
-        {page === 'overview' && <Overview health={health} error={healthError} refresh={checkHealth} go={go} isRecruiter={!!token}/>}
+        {page === 'overview' && <Overview health={health} error={healthError} refresh={checkHealth} go={go} isRecruiter={isRecruiter} isCandidate={isCandidate}/>}
         {page === 'jobs' && <JobsPage auth={auth} openRankings={openRankings} applyToJob={applyToJob} setNotice={setNotice}/>}
-        {page === 'candidates' && (token ? <CandidatesPage auth={auth}/> : <RecruiterOnly auth={auth} returnTo="candidates"/>)}
-        {page === 'upload' && <UploadPage initialJobId={applyJobId} isRecruiter={!!token} openRankings={openRankings}/>}
-        {page === 'rankings' && (token ? <RankingsPage auth={auth} initialJobId={rankingJobId}/> : <RecruiterOnly auth={auth} returnTo="rankings"/>)}
+        {page === 'candidates' && (isRecruiter ? <CandidatesPage auth={auth}/> : <RecruiterOnly auth={auth} returnTo="candidates"/>)}
+        {page === 'upload' && <UploadPage initialJobId={applyJobId} isRecruiter={isRecruiter} openRankings={openRankings} auth={auth} go={go}/>}
+        {page === 'applications' && (isCandidate ? <MyApplicationsPage auth={auth} go={go}/> : <SignInPrompt auth={auth}/>)}
+        {page === 'rankings' && (isRecruiter ? <RankingsPage auth={auth} initialJobId={rankingJobId}/> : <RecruiterOnly auth={auth} returnTo="rankings"/>)}
         {page === 'login' && <LoginPage onSignedIn={signIn}/>}
       </div>
       <footer className="footer"><span>ResumeScreen <b>·</b> AI hiring workspace</span><span>Connected API: <a href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">Render <ArrowUpRight size={12}/></a></span></footer>
@@ -301,7 +311,7 @@ function useJobOptions() {
 
 // ---------------------------------------------------------------- Overview
 
-function Overview({ health, error, refresh, go, isRecruiter }) {
+function Overview({ health, error, refresh, go, isRecruiter, isCandidate }) {
   const mlLoaded = health.ml === 'loaded';
   const cleaningLoaded = health.cleaning === 'loaded';
   return <>
@@ -324,7 +334,9 @@ function Overview({ health, error, refresh, go, isRecruiter }) {
       </> : <>
         <QuickCard icon={BriefcaseBusiness} number="01" title="Browse jobs" desc="See open roles and what they require." onClick={() => go('jobs')}/>
         <QuickCard icon={FileUp} number="02" title="Apply with your resume" desc="Upload a PDF and see how well you match." onClick={() => go('upload')}/>
-        <QuickCard icon={FileText} number="03" title="Check an application" desc="Look up your result with your application ID." onClick={() => go('upload')}/>
+        {isCandidate
+          ? <QuickCard icon={FileText} number="03" title="My applications" desc="See every application you've made and your scores." onClick={() => go('applications')}/>
+          : <QuickCard icon={FileText} number="03" title="Check an application" desc="Look up your result with your application ID." onClick={() => go('upload')}/>}
       </>}
     </div>
   </>;
@@ -341,36 +353,93 @@ function QuickCard({ icon: Icon, number, title, desc, onClick }) {
 
 function LoginPage({ onSignedIn }) {
   const [mode, setMode] = useState('login');
+  const [accountType, setAccountType] = useState('candidate');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const recruiterSignup = mode === 'signup' && accountType === 'recruiter';
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setError('');
     try {
-      if (mode === 'signup') await api('/auth/signup', { method: 'POST', json: { email, password, invite_code: inviteCode } });
-      // The backend's login takes email and password as query parameters
+      if (mode === 'signup') {
+        await api('/auth/signup', { method: 'POST', json: recruiterSignup
+          ? { email, password, role: 'recruiter', invite_code: inviteCode }
+          : { email, password, role: 'candidate' } });
+      }
       const data = await api('/auth/login', { method: 'POST', json: { email, password } });
-      onSignedIn(data.access_token, email);
+      onSignedIn(data.access_token, email.trim(), data.role || 'recruiter');
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
 
   return <>
-    <PageHeading eyebrow="RECRUITER ACCESS" title={mode === 'login' ? 'Sign in' : 'Create an account'} description="For recruiters. Candidates don't need an account: they can browse jobs and apply with their resume directly. Creating a recruiter account requires an invite code."/>
+    <PageHeading eyebrow="ACCOUNT" title={mode === 'login' ? 'Sign in' : 'Create an account'}
+      description={mode === 'login'
+        ? 'Candidates and recruiters sign in here. You can still apply without an account; signing in keeps all your applications in one place.'
+        : 'A candidate account keeps track of your applications and scores. A recruiter account needs an invite code.'}/>
     <form className="card form-card" onSubmit={submit}>
+      {mode === 'signup' && <div className="tabs" role="tablist" aria-label="Account type">
+        <button type="button" role="tab" aria-selected={accountType === 'candidate'} className={accountType === 'candidate' ? 'active' : ''} onClick={() => { setAccountType('candidate'); setError(''); }}>Candidate</button>
+        <button type="button" role="tab" aria-selected={accountType === 'recruiter'} className={accountType === 'recruiter' ? 'active' : ''} onClick={() => { setAccountType('recruiter'); setError(''); }}>Recruiter</button>
+      </div>}
       <label className="field"><span>Email</span><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email"/></label>
       <label className="field"><span>Password</span><input type="password" required minLength={mode === 'signup' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}/>{mode === 'signup' && <small className="muted-text">At least 8 characters</small>}</label>
-      {mode === 'signup' && <label className="field"><span>Recruiter invite code</span><input type="text" required value={inviteCode} onChange={e => setInviteCode(e.target.value)} autoComplete="off"/></label>}
+      {recruiterSignup && <label className="field"><span>Recruiter invite code</span><input type="text" required value={inviteCode} onChange={e => setInviteCode(e.target.value)} autoComplete="off"/></label>}
       <ErrorBox message={error}/>
-      <button className="btn primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account and sign in'}</button>
+      <button className="btn primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : `Create ${accountType} account and sign in`}</button>
       <button type="button" className="link-btn" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
         {mode === 'login' ? "Don't have an account? Create one" : 'Already have an account? Sign in'}
       </button>
     </form>
+  </>;
+}
+
+// ---------------------------------------------------------------- Candidate account: my applications
+
+function SignInPrompt({ auth }) {
+  return <div className="card inline-card">
+    <div><b>Sign in to see your applications</b><p>Applications you make while signed in to a candidate account are listed here.</p></div>
+    <button className="btn primary" onClick={() => auth.goSignIn('applications')}><LogIn size={15}/> Sign in</button>
+  </div>;
+}
+
+function MyApplicationsPage({ auth, go }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [open, setOpen] = useState(null);
+
+  useEffect(() => {
+    api('/me/applications', { token: auth.userToken })
+      .then(d => setItems(Array.isArray(d) ? d : []))
+      .catch(e => { if (e.status === 401) auth.onAuthError(); setError(e.message); })
+      .finally(() => setLoading(false));
+  }, [auth.userToken]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const statusText = a => a.status === 'failed' ? 'Could not be processed' : a.status === 'pending' ? 'Waiting to be processed' : a.match ? 'Scored' : 'Received';
+  return <>
+    <PageHeading eyebrow="YOUR ACCOUNT" title="My applications" description={`Every application made while signed in as ${auth.email}, with your own match score for each job.`}
+      action={<button className="btn primary" onClick={() => go('jobs')}><BriefcaseBusiness size={15}/> Browse jobs</button>}/>
+    <ErrorBox message={error}/>
+    <div className="card table-card">
+      <div className="table-head apps-cols"><span>JOB</span><span>SUBMITTED</span><span>STATUS</span><span>YOUR SCORE</span><span/></div>
+      {loading ? <Loading/> : items.length === 0
+        ? <div className="empty-row">No applications yet. Browse jobs and apply with your resume; it will appear here.</div>
+        : items.map(a => <React.Fragment key={a.upload_id}>
+            <button className={`table-row apps-cols ${open === a.upload_id ? 'open' : ''}`} onClick={() => setOpen(open === a.upload_id ? null : a.upload_id)}>
+              <span><b>{a.applied_job_title || (a.applied_job_id ? `Job ${a.applied_job_id}` : 'No specific job')}</b><small>{a.upload_id}{a.filename ? ` · ${a.filename}` : ''}</small></span>
+              <span>{a.created_at ? fmtDateTime(a.created_at) : '—'}</span>
+              <span>{statusText(a)}</span>
+              <span className="score-cell">{a.match ? <><b>{fmt(a.match.overall_score)}</b><ScoreBar value={a.match.overall_score}/></> : <small>—</small>}</span>
+              <span className="row-arrow"><ChevronDown size={16}/></span>
+            </button>
+            {open === a.upload_id && <div className="app-detail"><ApplicationResult result={a} isRecruiter={false}/></div>}
+          </React.Fragment>)}
+    </div>
   </>;
 }
 
@@ -568,7 +637,7 @@ function CandidateDetail({ candidateId, back, auth }) {
 
 // ---------------------------------------------------------------- Upload resumes
 
-function UploadPage({ initialJobId, isRecruiter, openRankings }) {
+function UploadPage({ initialJobId, isRecruiter, openRankings, auth, go }) {
   const { jobs, error: jobsError } = useJobOptions();
   const [file, setFile] = useState(null);
   const [jobId, setJobId] = useState(initialJobId || '');
@@ -598,8 +667,9 @@ function UploadPage({ initialJobId, isRecruiter, openRankings }) {
     if (jobId) form.append('job_id', jobId);
     form.append('consent', consent ? 'true' : 'false');
     try {
-      setResult(await api('/uploads/resume', { method: 'POST', form }));
-    } catch (e) { setError(e.message); }
+      // A signed-in candidate's token attaches the application to their account
+      setResult(await api('/uploads/resume', { method: 'POST', form, token: auth.isCandidate ? auth.userToken : undefined }));
+    } catch (e) { if (e.status === 401 && auth.isCandidate) auth.onAuthError(); setError(e.message); }
     finally { setUploading(false); }
   }
 
@@ -626,6 +696,9 @@ function UploadPage({ initialJobId, isRecruiter, openRankings }) {
           <small>{file ? `${(file.size / 1024).toFixed(0)} KB · Ready to upload` : 'PDF only · One file'}</small>
           <span className="browse-btn">Browse files</span>
         </label>
+        {!isRecruiter && (auth.isCandidate
+          ? <p className="account-note"><CheckCircle2 size={14}/> Signed in as {auth.email}. This application will be saved under <button type="button" className="link-btn inline" onClick={() => go('applications')}>My applications</button>.</p>
+          : <p className="account-note">Want to keep track of your applications? <button type="button" className="link-btn inline" onClick={() => auth.goSignIn('upload')}>Sign in or create an account</button> first. It's optional.</p>)}
         <label className="consent">
           <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={uploading}/>
           <span>{isRecruiter

@@ -23,7 +23,8 @@ from pydantic import ValidationError
 import models
 import schemas
 from database import engine, Base, get_db, SessionLocal
-from security import hash_password, verify_password, create_access_token, require_recruiter
+from security import (hash_password, verify_password, create_access_token, require_recruiter,
+                      get_current_user, get_optional_user)
 
 # ---------- Sam's ML pipeline ----------
 # Where the backend looks for run_resume_screening(candidates, job).
@@ -75,6 +76,8 @@ def upgrade_schema() -> None:
         "ALTER TABLE rankings ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ",
         "CREATE INDEX IF NOT EXISTS ix_rankings_status ON rankings (status)",
         "ALTER TABLE uploads ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ",
+        "ALTER TABLE uploads ADD COLUMN IF NOT EXISTS user_email VARCHAR",
+        "CREATE INDEX IF NOT EXISTS ix_uploads_user_email ON uploads (user_email)",
     ]
     try:
         with engine.begin() as conn:
@@ -527,6 +530,8 @@ def update_ranking_status(job_id: str, candidate_id: str, update: schemas.Status
 
 # ---------- Auth ----------
 
+EMAIL_PATTERN = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
 # Failed sign-ins are counted in memory per email and per IP address. After too many failures in the
 # window, further attempts are refused with 429 until the oldest failure is older than the window.
 # The count resets when the server restarts, which is acceptable for a single small server.
@@ -574,23 +579,31 @@ MIN_PASSWORD_LENGTH = 8   # applies to new accounts; existing accounts keep thei
 
 @app.post("/auth/signup", response_model=schemas.UserResponse)
 def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    """Create a recruiter account. Requires the invite code set in the RECRUITER_INVITE_CODE
-    environment variable, so candidates can't give themselves recruiter access.
-    If the variable isn't set, sign-up is disabled (existing accounts can still log in)."""
-    invite_code = os.getenv("RECRUITER_INVITE_CODE")
-    if not invite_code:
-        raise HTTPException(status_code=403, detail="Recruiter sign-up is disabled")
-    if not user.invite_code or not secrets.compare_digest(user.invite_code, invite_code):
-        raise HTTPException(status_code=403, detail="Invalid invite code")
+    """Create an account.
+    role "recruiter" (the default): requires the invite code set in the RECRUITER_INVITE_CODE environment
+    variable, so candidates can't give themselves recruiter access. If the variable isn't set, recruiter
+    sign-up is disabled (existing accounts can still log in).
+    role "candidate": open to anyone, no invite code. A candidate account can only see its own applications."""
+    if user.role not in ("recruiter", "candidate"):
+        raise HTTPException(status_code=422, detail="Role must be recruiter or candidate")
+    email = user.email.strip()
+    if user.role == "recruiter":
+        invite_code = os.getenv("RECRUITER_INVITE_CODE")
+        if not invite_code:
+            raise HTTPException(status_code=403, detail="Recruiter sign-up is disabled")
+        if not user.invite_code or not secrets.compare_digest(user.invite_code, invite_code):
+            raise HTTPException(status_code=403, detail="Invalid invite code")
+    elif not EMAIL_PATTERN.fullmatch(email):
+        raise HTTPException(status_code=422, detail="Please enter a valid email address")
     if len(user.password) < MIN_PASSWORD_LENGTH:
         raise HTTPException(status_code=422, detail=f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
-    if db.query(models.User).filter(models.User.email == user.email).first():
+    if db.query(models.User).filter(func.lower(models.User.email) == email.lower()).first():
         raise HTTPException(status_code=400, detail="Email already registered")
 
     new_user = models.User(
-        email=user.email,
+        email=email,
         hashed_password=hash_password(user.password),
-        role="recruiter",
+        role=user.role,
     )
     db.add(new_user)
     db.commit()
@@ -615,14 +628,20 @@ def login(request: Request,
     # Render sits behind a proxy, so the caller's address is the first entry of X-Forwarded-For
     ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
     check_login_allowed(email_key, ip)
-    user = db.query(models.User).filter(models.User.email == email).first()
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_key).first()
     if not user or not verify_password(password, user.hashed_password):
         record_login_failure(email_key, ip)
         raise HTTPException(status_code=401, detail="Incorrect email or password")
     clear_login_failures(email_key)
 
     token = create_access_token({"sub": user.email, "role": user.role})
-    return {"access_token": token, "token_type": "bearer"}
+    return {"access_token": token, "token_type": "bearer", "role": user.role}
+
+
+@app.get("/auth/me")
+def who_am_i(current_user: dict = Depends(get_current_user)):
+    """The signed-in account's email and role."""
+    return current_user
 
 
 
@@ -680,9 +699,6 @@ async def read_pdf_upload(file: UploadFile) -> str:
         return extract_pdf_text(data)
     except Exception:
         raise HTTPException(status_code=400, detail="Could not read this PDF")
-
-
-EMAIL_PATTERN = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
 def find_existing_candidate(db: Session, upload: models.Upload) -> Optional[str]:
@@ -763,7 +779,8 @@ def clean_upload(db: Session, upload: models.Upload) -> None:
 
 
 def save_and_clean(db: Session, upload_type: str, raw_text: str, filename: Optional[str] = None,
-                   applied_job_id: Optional[str] = None, consent: bool = False) -> models.Upload:
+                   applied_job_id: Optional[str] = None, consent: bool = False,
+                   user_email: Optional[str] = None) -> models.Upload:
     # 1. Store the raw upload first, so it's kept even if cleaning fails
     upload = models.Upload(
         upload_id=f"UPL-{uuid.uuid4().hex[:12].upper()}",
@@ -772,6 +789,7 @@ def save_and_clean(db: Session, upload_type: str, raw_text: str, filename: Optio
         raw_text=raw_text,
         applied_job_id=applied_job_id,
         consent_at=datetime.now(timezone.utc) if consent else None,
+        user_email=user_email,
     )
     db.add(upload)
     db.commit()
@@ -805,14 +823,18 @@ def candidate_match(db: Session, upload: models.Upload) -> Optional[dict]:
 def upload_result(db: Session, upload: models.Upload, match_error: Optional[str] = None) -> dict:
     result = schemas.UploadStatus.model_validate(upload).model_dump()
     result["match"] = candidate_match(db, upload)
+    if upload.applied_job_id:
+        result["applied_job_title"] = db.query(models.Job.title).filter(models.Job.job_id == upload.applied_job_id).scalar()
     result["match_error"] = match_error
     result["duplicate"] = bool(getattr(upload, "duplicate", False))
     return result
 
 
-def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], job_id: Optional[str]) -> dict:
+def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], job_id: Optional[str],
+                         user_email: Optional[str] = None) -> dict:
     """Store and clean the resume, then score this one candidate against the job they applied to."""
-    upload = save_and_clean(db, "resume", raw_text, filename=filename, applied_job_id=job_id, consent=True)
+    upload = save_and_clean(db, "resume", raw_text, filename=filename, applied_job_id=job_id, consent=True,
+                            user_email=user_email)
 
     match_error = None
     if upload.status == "processed" and job_id:
@@ -831,8 +853,10 @@ def finish_resume_upload(db: Session, raw_text: str, filename: Optional[str], jo
 
 @app.post("/uploads/resume", response_model=schemas.UploadResult, status_code=status.HTTP_201_CREATED)
 async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Form(None),
-                        consent: bool = Form(False), db: Session = Depends(get_db)):
+                        consent: bool = Form(False), db: Session = Depends(get_db),
+                        current_user: Optional[dict] = Depends(get_optional_user)):
     """A candidate uploads their resume PDF, optionally for a specific job. No login needed.
+    If a candidate account is signed in, the application is saved to that account (GET /me/applications).
     consent=true is required: the candidate (or, for a recruiter upload, the candidate via the recruiter)
     agrees to the resume being processed and stored; the time is recorded on the upload.
     The response says whether cleaning succeeded (processed) or why it failed, and, when a job
@@ -844,7 +868,18 @@ async def upload_resume(file: UploadFile = File(...), job_id: Optional[str] = Fo
 
     raw_text = await read_pdf_upload(file)
     # Cleaning and scoring are slow, blocking work: run them off the event loop so other requests keep flowing
-    return await run_in_threadpool(finish_resume_upload, db, raw_text, file.filename, job_id)
+    # Only a candidate's own account owns an application; a recruiter adding someone else's resume does not
+    user_email = current_user["email"] if current_user and current_user.get("role") == "candidate" else None
+    return await run_in_threadpool(finish_resume_upload, db, raw_text, file.filename, job_id, user_email)
+
+
+@app.get("/me/applications", response_model=List[schemas.UploadResult])
+def my_applications(db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """The signed-in candidate's own applications, newest first, each with their own score (never a rank)."""
+    uploads = (db.query(models.Upload)
+               .filter(models.Upload.upload_type == "resume", models.Upload.user_email == current_user["email"])
+               .order_by(models.Upload.created_at.desc()).limit(100).all())
+    return [upload_result(db, upload) for upload in uploads]
 
 
 @app.post("/uploads/job", response_model=schemas.UploadStatus, status_code=status.HTTP_201_CREATED)
