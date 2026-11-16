@@ -131,3 +131,7 @@
 /* ---- Job is required when applying ---- */
 .field.invalid select{border-color:#d9867d;outline:2px solid #f6d5d1}
 .field-error{display:block;color:#a4473d;font-size:11px;margin-top:6px}
+
+/* ---- Show password ---- */
+.show-password{display:flex;align-items:center;gap:8px;font-size:11px;color:#5d635b;cursor:pointer;margin-top:-6px;user-select:none}
+.show-password input{accent-color:#245b45;margin:0}

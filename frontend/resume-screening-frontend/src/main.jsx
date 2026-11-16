@@ -357,6 +357,7 @@ function LoginPage({ onSignedIn }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const recruiterSignup = mode === 'signup' && accountType === 'recruiter';
@@ -387,11 +388,12 @@ function LoginPage({ onSignedIn }) {
         <button type="button" role="tab" aria-selected={accountType === 'recruiter'} className={accountType === 'recruiter' ? 'active' : ''} onClick={() => { setAccountType('recruiter'); setError(''); }}>Recruiter</button>
       </div>}
       <label className="field"><span>Email</span><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email"/></label>
-      <label className="field"><span>Password</span><input type="password" required minLength={mode === 'signup' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}/>{mode === 'signup' && <small className="muted-text">At least 8 characters</small>}</label>
+      <label className="field"><span>Password</span><input type={showPassword ? 'text' : 'password'} required minLength={mode === 'signup' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}/>{mode === 'signup' && <small className="muted-text">At least 8 characters</small>}</label>
+      <label className="show-password"><input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)}/> Show password</label>
       {recruiterSignup && <label className="field"><span>Recruiter invite code</span><input type="text" required value={inviteCode} onChange={e => setInviteCode(e.target.value)} autoComplete="off"/></label>}
       <ErrorBox message={error}/>
       <button className="btn primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : `Create ${accountType} account and sign in`}</button>
-      <button type="button" className="link-btn" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
+      <button type="button" className="link-btn" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setShowPassword(false); }}>
         {mode === 'login' ? "Don't have an account? Create one" : 'Already have an account? Sign in'}
       </button>
     </form>
