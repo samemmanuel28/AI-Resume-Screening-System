@@ -644,6 +644,32 @@ def who_am_i(current_user: dict = Depends(get_current_user)):
     return current_user
 
 
+@app.post("/auth/change-password")
+def change_password(body: schemas.ChangePasswordRequest, request: Request,
+                    current_user: dict = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Change the signed-in account's password. The current password must be given again, so a stolen
+    token alone can't take over the account. Wrong current passwords count towards the same lockout as
+    failed logins."""
+    email_key = current_user["email"].strip().lower()
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    check_login_allowed(email_key, ip)
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_key).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="Account not found. Please sign in again.")
+    if not verify_password(body.current_password, user.hashed_password):
+        record_login_failure(email_key, ip)
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if len(body.new_password) < MIN_PASSWORD_LENGTH:
+        raise HTTPException(status_code=422, detail=f"New password must be at least {MIN_PASSWORD_LENGTH} characters")
+    if verify_password(body.new_password, user.hashed_password):
+        raise HTTPException(status_code=422, detail="New password must be different from the current one")
+    user.hashed_password = hash_password(body.new_password)
+    db.commit()
+    clear_login_failures(email_key)
+    return {"message": "Password changed"}
+
+
 
 
 # ======================================================================
