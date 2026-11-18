@@ -138,3 +138,4 @@
 /* ---- Show password ---- */
 .show-password{display:flex;align-items:center;gap:8px;font-size:11px;color:#5d635b;cursor:pointer;margin-top:-6px;user-select:none}
 .show-password input{accent-color:#245b45;margin:0}
+.toolbar.filters .grow{min-width:220px}.toolbar.filters .field>span{white-space:nowrap}
