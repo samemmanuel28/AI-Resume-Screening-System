@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   LayoutDashboard, BriefcaseBusiness, Users, FileUp, Trophy, Settings,
   Bell, ArrowUpRight, Activity, CheckCircle2, AlertCircle,
   RefreshCw, Menu, X, ExternalLink, FileText, ShieldCheck,
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, LogIn, LogOut, Plus,
+  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, LogIn, LogOut, Plus, KeyRound,
   Search, Star, XCircle, RotateCcw, Square, Play
 } from 'lucide-react';
 import './styles.css';
@@ -18,6 +18,8 @@ const RANKINGS_LIMIT = 500;
 const STATUS_LABELS = { new: 'New', shortlisted: 'Shortlisted', rejected: 'Rejected' };
 
 const PAGE_SIZE = 20;
+// Sorting candidates by name needs every match at once, so they are fetched in one request and paged in the browser.
+const SORT_FETCH_LIMIT = 2000;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 // recruiter: true = only shown to signed-in recruiters (the backend also refuses these to anyone else)
@@ -25,7 +27,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const nav = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'jobs', label: 'Jobs', icon: BriefcaseBusiness },
-  { id: 'upload', label: 'Upload resume', recruiterLabel: 'Add candidate', icon: FileUp },
+  { id: 'upload', label: 'Upload resume', recruiterLabel: 'Add Candidate', icon: FileUp },
   { id: 'applications', label: 'My applications', icon: FileText, candidate: true },
   { id: 'candidates', label: 'Candidates', icon: Users, recruiter: true },
   { id: 'rankings', label: 'Rankings', icon: Trophy, recruiter: true },
@@ -90,6 +92,8 @@ function App() {
   const [rankingJobId, setRankingJobId] = useState('');
   const [applyJobId, setApplyJobId] = useState('');
   const [afterLogin, setAfterLogin] = useState('overview');
+  const [loginMode, setLoginMode] = useState('login');
+  const [rankingNav, setRankingNav] = useState(0);   // bumps each time Rankings is opened for a specific job
 
   async function checkHealth() {
     setHealth({ api: 'checking', ml: 'checking', cleaning: 'checking' });
@@ -126,8 +130,8 @@ function App() {
   const onAuthError = useCallback(() => signOut('Your session has expired. Please sign in again.'), [signOut]);
 
   function go(id) { setPage(id); setMobileOpen(false); setNotice(''); }
-  function goSignIn(returnTo) { setAfterLogin(returnTo || page); go('login'); }
-  function openRankings(jobId) { setRankingJobId(jobId); go('rankings'); }
+  function goSignIn(returnTo, mode = 'login') { setAfterLogin(returnTo || page); setLoginMode(mode); go('login'); }
+  function openRankings(jobId) { setRankingJobId(jobId); setRankingNav(n => n + 1); go('rankings'); }
   function applyToJob(jobId) { setApplyJobId(jobId); go('upload'); }
 
   const current = nav.find(n => n.id === page);
@@ -151,7 +155,7 @@ function App() {
       })}</nav>
       <div className="sidebar-bottom">
         <div className="api-mini"><span className={`status-dot ${health.api === 'online' ? 'good' : health.api === 'checking' ? 'pending' : 'bad'}`}/><div><b>Backend API</b><small>{health.api === 'online' ? 'Connected' : health.api === 'checking' ? 'Checking…' : 'Connection issue'}</small></div><button title="Refresh health" onClick={checkHealth}><RefreshCw size={14}/></button></div>
-        <a className="docs-link" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">API documentation <ExternalLink size={14}/></a>
+        {isRecruiter && <a className="docs-link" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">API Documentation <ExternalLink size={14}/></a>}
         <div className="user-row">
           <div className="avatar">{email ? email[0].toUpperCase() : '?'}</div>
           <div className="user-text"><b>{email || 'Not signed in'}</b><small>{isRecruiter ? 'Recruiter' : isCandidate ? 'Candidate' : 'Sign in or create an account'}</small></div>
@@ -167,7 +171,9 @@ function App() {
       <header className="topbar">
         <button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20}/></button>
         <div className="breadcrumb">Workspace <span>/</span> <b>{page === 'login' ? 'Sign in' : (isRecruiter && current?.recruiterLabel) || current?.label || 'Overview'}</b></div>
-        <div className="top-actions"><div className="env-pill"><span/> DEVELOPMENT</div><button className="icon-btn" title="Notifications"><Bell size={18}/></button><div className="top-avatar">{email ? email[0].toUpperCase() : '?'}</div></div>
+        <div className="top-actions"><div className="env-pill"><span/> DEVELOPMENT</div>{isRecruiter && <NotificationBell key={email} auth={auth} email={email} openRankings={openRankings}/>}{token
+          ? <AccountMenu email={email} token={token} roleLabel={isRecruiter ? 'Recruiter' : isCandidate ? 'Candidate' : ''} onSignOut={() => signOut()} onSignIn={() => goSignIn(page)} onAuthError={onAuthError}/>
+          : <div className="auth-buttons"><button className="btn secondary" onClick={() => goSignIn(page === 'login' ? afterLogin : page, 'login')}>Log In</button><button className="btn primary" onClick={() => goSignIn(page === 'login' ? afterLogin : page, 'signup')}>Sign Up</button></div>}</div>
       </header>
 
       <div className="content">
@@ -177,10 +183,10 @@ function App() {
         {page === 'candidates' && (isRecruiter ? <CandidatesPage auth={auth}/> : <RecruiterOnly auth={auth} returnTo="candidates"/>)}
         {page === 'upload' && <UploadPage initialJobId={applyJobId} isRecruiter={isRecruiter} openRankings={openRankings} auth={auth} go={go}/>}
         {page === 'applications' && (isCandidate ? <MyApplicationsPage auth={auth} go={go}/> : <SignInPrompt auth={auth}/>)}
-        {page === 'rankings' && (isRecruiter ? <RankingsPage auth={auth} initialJobId={rankingJobId}/> : <RecruiterOnly auth={auth} returnTo="rankings"/>)}
-        {page === 'login' && <LoginPage onSignedIn={signIn}/>}
+        {page === 'rankings' && (isRecruiter ? <RankingsPage key={rankingNav} auth={auth} initialJobId={rankingJobId}/> : <RecruiterOnly auth={auth} returnTo="rankings"/>)}
+        {page === 'login' && <LoginPage key={loginMode} initialMode={loginMode} onSignedIn={signIn}/>}
       </div>
-      <footer className="footer"><span>ResumeScreen <b>·</b> AI hiring workspace</span><span>Connected API: <a href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">Render <ArrowUpRight size={12}/></a></span></footer>
+      <footer className="footer"><span>ResumeScreen <b>·</b> AI Hiring Workspace</span><span>Connected API: <a href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">Render <ArrowUpRight size={12}/></a></span></footer>
     </main>
   </div>;
 }
@@ -315,22 +321,23 @@ function Overview({ health, error, refresh, go, isRecruiter, isCandidate }) {
   const mlLoaded = health.ml === 'loaded';
   const cleaningLoaded = health.cleaning === 'loaded';
   return <>
-    <PageHeading eyebrow="YOUR WORKSPACE" title="Hiring overview" description="A simple starting point for your AI-powered resume screening workflow."
-      action={<button className="btn secondary" onClick={refresh}><RefreshCw size={15}/> Refresh status</button>}/>
+    <PageHeading eyebrow="YOUR WORKSPACE" title="Hiring Overview" description="A simple starting point for your AI-powered resume screening workflow."
+      action={<button className="btn secondary" onClick={refresh}><RefreshCw size={15}/> Refresh Status</button>}/>
     <div className="welcome-banner"><div className="welcome-copy"><div className="welcome-label"><Activity size={14}/> SYSTEM OVERVIEW</div><h2>Build your shortlist<br/>with more confidence.</h2><p>Manage job descriptions, organize candidate resumes, and review screening results in one place.</p><button className="btn light" onClick={() => go('upload')}>Start with resumes <ArrowUpRight size={16}/></button></div><div className="banner-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="banner-card"><div className="banner-card-top"><span className="mini-square"><FileText size={17}/></span><span className="mini-status">API LINKED</span></div><div className="fake-line long"/><div className="fake-line medium"/><div className="fake-divider"/><div className="fake-result"><span/><div><b>Resume pipeline</b><small>Ready to connect</small></div></div></div><div className="banner-spark">✳</div></div></div>
-    <div className="section-title"><div><h2>System status</h2><p>Live health checks from your Render backend.</p></div><span className="live-label"><span/> LIVE CHECK</span></div>
     <ErrorBox message={error}/>
-    <div className="status-grid">
-      <StatusCard title="Backend API" value={health.api === 'online' ? 'Operational' : health.api === 'checking' ? 'Checking…' : 'Unavailable'} detail={`${API_BASE.replace(/^https?:\/\//,'')}`} state={health.api === 'online' ? 'good' : health.api === 'checking' ? 'pending' : 'bad'} icon={Activity}/>
-      <StatusCard title="ML ranking pipeline" value={mlLoaded ? 'Loaded' : health.ml.includes('not loaded yet') ? 'Lazy loaded' : health.ml === 'checking' ? 'Checking…' : health.ml} detail={mlLoaded ? 'Model pipeline is loaded' : 'Loads on first ranking request'} state={mlLoaded ? 'good' : 'pending'} icon={Trophy}/>
-      <StatusCard title="Resume cleaning" value={cleaningLoaded ? 'Loaded' : health.cleaning === 'checking' ? 'Checking…' : health.cleaning} detail={cleaningLoaded ? 'Cleaning pipeline is ready' : 'Health endpoint status'} state={cleaningLoaded ? 'good' : 'pending'} icon={FileText}/>
+    <div className="status-strip">
+      <span className="strip-label"><span className="live-dot"/> System status</span>
+      <StatusPill title="Backend API" value={health.api === 'online' ? 'Operational' : health.api === 'checking' ? 'Checking…' : 'Unavailable'} detail={API_BASE.replace(/^https?:\/\//,'')} state={health.api === 'online' ? 'good' : health.api === 'checking' ? 'pending' : 'bad'} icon={Activity}/>
+      <StatusPill title="ML Ranking" value={mlLoaded ? 'Loaded' : health.ml.includes('not loaded yet') ? 'Lazy Loaded' : health.ml === 'checking' ? 'Checking…' : health.ml} detail={mlLoaded ? 'Model pipeline is loaded' : 'Loads on first ranking request'} state={mlLoaded ? 'good' : 'pending'} icon={Trophy}/>
+      <StatusPill title="Resume Cleaning" value={cleaningLoaded ? 'Loaded' : health.cleaning === 'checking' ? 'Checking…' : health.cleaning} detail={cleaningLoaded ? 'Cleaning pipeline is ready' : 'Health endpoint status'} state={cleaningLoaded ? 'good' : 'pending'} icon={FileText}/>
     </div>
     <div className="section-title next-title"><div><h2>Quick access</h2><p>Continue your screening workflow.</p></div></div>
-    <div className="quick-grid">
+    <div className={`quick-grid ${isRecruiter ? 'quick-four' : ''}`}>
       {isRecruiter ? <>
-        <QuickCard icon={BriefcaseBusiness} number="01" title="Manage jobs" desc="Review job descriptions and add new ones." onClick={() => go('jobs')}/>
-        <QuickCard icon={Users} number="02" title="Candidates" desc="Browse cleaned candidate profiles." onClick={() => go('candidates')}/>
-        <QuickCard icon={Trophy} number="03" title="View rankings" desc="See ranked candidates and explanations." onClick={() => go('rankings')}/>
+        <QuickCard icon={BriefcaseBusiness} number="01" title="Manage Jobs" desc="Review job descriptions and add new ones." onClick={() => go('jobs')}/>
+        <QuickCard icon={FileUp} number="02" title="Add Candidates" desc="Upload a resume PDF to add a new candidate." onClick={() => go('upload')}/>
+        <QuickCard icon={Users} number="03" title="Candidates" desc="Browse cleaned candidate profiles." onClick={() => go('candidates')}/>
+        <QuickCard icon={Trophy} number="04" title="View Rankings" desc="See ranked candidates and explanations." onClick={() => go('rankings')}/>
       </> : <>
         <QuickCard icon={BriefcaseBusiness} number="01" title="Browse jobs" desc="See open roles and what they require." onClick={() => go('jobs')}/>
         <QuickCard icon={FileUp} number="02" title="Apply with your resume" desc="Upload a PDF and see how well you match." onClick={() => go('upload')}/>
@@ -342,17 +349,209 @@ function Overview({ health, error, refresh, go, isRecruiter, isCandidate }) {
   </>;
 }
 
-function StatusCard({ title, value, detail, state, icon: Icon }) {
-  return <div className="status-card"><div className="status-card-top"><div className="status-icon"><Icon size={18}/></div><span className={`status-chip ${state}`}><span/>{state === 'good' ? 'HEALTHY' : state === 'pending' ? 'STANDBY' : 'CHECK'}</span></div><div className="status-title">{title}</div><div className="status-value">{value}</div><div className="status-detail">{detail}</div></div>;
+function StatusPill({ title, value, detail, state, icon: Icon }) {
+  return <div className={`status-pill ${state}`} title={detail}><Icon size={14}/><span className="pill-title">{title}</span><b>{value}</b><span className="pill-dot"/></div>;
 }
 function QuickCard({ icon: Icon, number, title, desc, onClick }) {
   return <button className="quick-card" onClick={onClick}><div className="quick-top"><span className="quick-icon"><Icon size={19}/></span><span className="quick-number">{number}</span></div><h3>{title}</h3><p>{desc}</p><span className="quick-link">Open section <ArrowUpRight size={15}/></span></button>;
 }
 
+// ---------------------------------------------------------------- Notifications (recruiters only)
+
+const NOTIF_LIMIT = 15;
+const NOTIF_POLL_MS = 90 * 1000;
+
+// "just now", "5 min ago", "3 h ago", "2 days ago", then the date
+function timeAgo(value) {
+  const t = new Date(value).getTime();
+  if (Number.isNaN(t)) return '';
+  const mins = Math.round((Date.now() - t) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return days < 7 ? `${days} day${days === 1 ? '' : 's'} ago` : fmtDateTime(value);
+}
+const newer = (a, b) => new Date(a).getTime() > new Date(b || 0).getTime();
+
+// New resume uploads (from candidates applying, or recruiters adding candidates), newest first.
+// "Seen" is remembered per account in this browser: the badge counts uploads newer than the last time the bell was opened.
+function NotificationBell({ auth, email, openRankings }) {
+  const seenKey = `rs_notif_seen:${email}`;
+  const [items, setItems] = useState([]);
+  const [seen, setSeen] = useState(() => readStored(seenKey));
+  const [highlightAfter, setHighlightAfter] = useState('');
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const names = useRef({});
+  const titles = useRef({});
+  const ref = useRef(null);
+  const openRef = useRef(false);
+  const { token, onAuthError } = auth;
+  useEffect(() => { openRef.current = open; }, [open]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const uploads = await api('/uploads', { params: { upload_type: 'resume', limit: NOTIF_LIMIT }, token });
+      const candidateIds = [...new Set(uploads.map(u => u.candidate_id).filter(id => id && !(id in names.current)))];
+      const jobIds = [...new Set(uploads.map(u => u.applied_job_id).filter(id => id && !(id in titles.current)))];
+      await Promise.all([
+        ...candidateIds.map(id => api(`/candidates/${encodeURIComponent(id)}`, { token })
+          .then(c => { names.current[id] = c.name; }).catch(() => { names.current[id] = ''; })),
+        ...jobIds.map(id => api(`/jobs/${encodeURIComponent(id)}`)
+          .then(j => { titles.current[id] = j.title; }).catch(() => { titles.current[id] = ''; })),
+      ]);
+      setItems(uploads);
+      setError('');
+      // While the list is open, everything in it has been seen
+      if (openRef.current && uploads.length) { writeStored(seenKey, uploads[0].created_at); setSeen(uploads[0].created_at); }
+      // First time on this browser: start from now, so old uploads don't all show up as new
+      if (!readStored(seenKey) && uploads.length) { writeStored(seenKey, uploads[0].created_at); setSeen(uploads[0].created_at); }
+    } catch (e) {
+      if (e.status === 401) { onAuthError(); return; }
+      setError(e.message);
+    } finally { setLoading(false); }
+  }, [token, onAuthError, seenKey]);
+
+  useEffect(() => {
+    load();
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, NOTIF_POLL_MS);
+    return () => clearInterval(timer);
+  }, [load]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  const unread = items.filter(u => newer(u.created_at, seen)).length;
+
+  function toggle() {
+    if (open) { setOpen(false); return; }
+    setHighlightAfter(seen);                       // highlight what was new before this opening
+    if (items.length) { writeStored(seenKey, items[0].created_at); setSeen(items[0].created_at); }
+    openRef.current = true;
+    setOpen(true);
+    load();
+  }
+
+  function describe(u) {
+    const name = names.current[u.candidate_id] || 'A candidate';
+    const job = titles.current[u.applied_job_id];
+    if (u.status === 'failed') return { title: "A resume couldn't be processed", detail: u.filename || u.upload_id, bad: true };
+    if (u.status === 'pending') return { title: 'A resume is waiting to be processed', detail: u.filename || u.upload_id };
+    if (u.applied_job_id) return { title: `${name} applied for ${job || u.applied_job_id}`, detail: u.duplicate ? 'Updated an existing profile' : 'Scored and added to the rankings', jobId: u.applied_job_id };
+    return { title: `${name} was added`, detail: 'No job selected' };
+  }
+
+  return <div className="notif-menu" ref={ref}>
+    <button className="icon-btn bell-btn" onClick={toggle} title="Notifications" aria-haspopup="menu" aria-expanded={open}
+      aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>
+      <Bell size={18}/>{unread > 0 && <span className="notif-badge">{unread > 9 ? '9+' : unread}</span>}
+    </button>
+    {open && <div className="notif-dropdown" role="menu">
+      <div className="notif-head"><b>New Applications</b><button onClick={load} title="Refresh" disabled={loading}><RefreshCw size={13} className={loading ? 'spin' : ''}/></button></div>
+      {error && <div className="notif-empty bad">{error}</div>}
+      {!error && !items.length && <div className="notif-empty">{loading ? 'Loading…' : 'No resume uploads yet.'}</div>}
+      {items.map(u => {
+        const d = describe(u);
+        const fresh = newer(u.created_at, highlightAfter);
+        return <button key={u.upload_id} role="menuitem" className={`notif-item ${fresh ? 'fresh' : ''} ${d.bad ? 'bad' : ''}`}
+          disabled={!d.jobId} onClick={() => { if (d.jobId) { setOpen(false); openRankings(d.jobId); } }}>
+          <span className="notif-dot"/>
+          <span className="notif-text"><b>{d.title}</b><small>{d.detail} · {timeAgo(u.created_at)}</small></span>
+        </button>;
+      })}
+      {items.length > 0 && <div className="notif-foot">Latest {NOTIF_LIMIT} resume uploads · click one to open its job's rankings</div>}
+    </div>}
+  </div>;
+}
+
+// ---------------------------------------------------------------- Account menu (top right)
+
+function AccountMenu({ email, token, roleLabel, onSignOut, onSignIn, onAuthError }) {
+  const [open, setOpen] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return <div className="account-menu" ref={ref}>
+    <button className="top-avatar" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} title={email || 'Account'}>{email ? email[0].toUpperCase() : '?'}</button>
+    {open && <div className="account-dropdown" role="menu">
+      {token ? <>
+        <div className="account-head"><div className="avatar">{email[0].toUpperCase()}</div><div><b>{email}</b><small>{roleLabel}</small></div></div>
+        <button role="menuitem" onClick={() => { setOpen(false); setChanging(true); }}><KeyRound size={15}/> Change password</button>
+        <button role="menuitem" className="danger" onClick={() => { setOpen(false); onSignOut(); }}><LogOut size={15}/> Sign out</button>
+      </> : <>
+        <div className="account-head"><div className="avatar">?</div><div><b>Not signed in</b><small>Sign in or create an account</small></div></div>
+        <button role="menuitem" onClick={() => { setOpen(false); onSignIn(); }}><LogIn size={15}/> Sign in</button>
+      </>}
+    </div>}
+    {changing && <ChangePasswordModal token={token} onClose={() => setChanging(false)} onAuthError={onAuthError}/>}
+  </div>;
+}
+
+function ChangePasswordModal({ token, onClose, onAuthError }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape' && !busy) onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+  async function submit(e) {
+    e.preventDefault(); setError('');
+    if (next.length < 8) return setError('New password must be at least 8 characters.');
+    if (next !== confirm) return setError("The new passwords don't match.");
+    if (next === current) return setError('New password must be different from the current one.');
+    setBusy(true);
+    try {
+      await api('/auth/change-password', { method: 'POST', token, json: { current_password: current, new_password: next } });
+      setDone(true);
+    } catch (err) {
+      if (err.status === 401) { onClose(); onAuthError(); return; }
+      setError(err.status === 404 ? "Password change isn't available on the server yet." : err.message);
+    } finally { setBusy(false); }
+  }
+  const type = show ? 'text' : 'password';
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+    <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+      <div className="modal-head"><h2 id="cp-title"><KeyRound size={17}/> Change password</h2><button className="icon-btn" onClick={onClose} disabled={busy} aria-label="Close"><X size={18}/></button></div>
+      {done ? <>
+        <div className="notice"><CheckCircle2 size={15}/> Your password has been changed. Use the new one next time you sign in.</div>
+        <div className="modal-actions"><button className="btn primary" onClick={onClose}>Done</button></div>
+      </> : <form onSubmit={submit} className="modal-form">
+        <label className="field"><span>Current password</span><input type={type} required value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" autoFocus/></label>
+        <label className="field"><span>New password</span><input type={type} required minLength={8} value={next} onChange={e => setNext(e.target.value)} autoComplete="new-password"/><small className="muted-text">At least 8 characters</small></label>
+        <label className="field"><span>Confirm new password</span><input type={type} required value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password"/></label>
+        <label className="show-password"><input type="checkbox" checked={show} onChange={e => setShow(e.target.checked)}/> Show passwords</label>
+        <ErrorBox message={error}/>
+        <div className="modal-actions"><button type="button" className="btn secondary" onClick={onClose} disabled={busy}>Cancel</button><button type="submit" className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Update password'}</button></div>
+      </form>}
+    </div>
+  </div>;
+}
+
 // ---------------------------------------------------------------- Sign in
 
-function LoginPage({ onSignedIn }) {
-  const [mode, setMode] = useState('login');
+function LoginPage({ onSignedIn, initialMode = 'login' }) {
+  const [mode, setMode] = useState(initialMode);
   const [accountType, setAccountType] = useState('candidate');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -559,7 +758,10 @@ function AddJobCard({ auth, onAdded }) {
 function CandidatesPage({ auth }) {
   const [typed, setTyped] = useState('');
   const [query, setQuery] = useState('');
-  const { skip, items, total, loading, error, load } = usePagedList('/candidates', auth, { q: query });
+  const [sort, setSort] = useState('added');   // added = order they were added (server pages); az / za = by name
+  const paged = usePagedList('/candidates', auth, { q: query });
+  const byName = useCandidatesByName(sort, query, auth);
+  const { skip, items, total, loading, error, load } = sort === 'added' ? paged : byName;
   const [selected, setSelected] = useState(null);
 
   // Search a moment after the recruiter stops typing
@@ -575,6 +777,13 @@ function CandidatesPage({ auth }) {
     <form className="card toolbar search-bar" role="search" onSubmit={e => { e.preventDefault(); setQuery(typed.trim()); }}>
       <label className="field grow"><span>Search candidates</span>
         <span className="search-input"><Search size={15}/><input type="search" value={typed} onChange={e => setTyped(e.target.value)} placeholder="Name, candidate ID or skill, e.g. Python"/></span>
+      </label>
+      <label className="field sort-field"><span>Sort by</span>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="added">Order added</option>
+          <option value="az">Name A → Z</option>
+          <option value="za">Name Z → A</option>
+        </select>
       </label>
       {query && <small className="muted-text search-count">{total === null ? '' : `${total} match${total === 1 ? '' : 'es'} for “${query}”`}</small>}
     </form>
@@ -592,6 +801,42 @@ function CandidatesPage({ auth }) {
     </div>
     <Pager skip={skip} count={items.length} total={total} onPage={load} loading={loading}/>
   </>;
+}
+
+// Candidates in name order: every match is fetched once, then sorted and paged here.
+// The backend pages candidates in the order they were added, so no server change is needed.
+function useCandidatesByName(sort, query, auth) {
+  const active = sort !== 'added';
+  const [all, setAll] = useState([]);
+  const [skip, setSkip] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!active) return undefined;
+    let alive = true;
+    setLoading(true); setError(''); setSkip(0);
+    api('/candidates', { params: { q: query, skip: 0, limit: SORT_FETCH_LIMIT }, token: auth.token })
+      .then(d => { if (alive) setAll(Array.isArray(d) ? d : []); })
+      .catch(e => {
+        if (!alive) return;
+        if (e.status === 401 || e.status === 403) auth.onAuthError();
+        setError(e.message); setAll([]);
+      })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [active, query, auth.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ordered = useMemo(() => sortByName(all, c => c.name, sort === 'za' ? -1 : 1), [all, sort]);
+  return { skip, items: ordered.slice(skip, skip + PAGE_SIZE), total: ordered.length, loading, error, load: setSkip };
+}
+
+// Case-insensitive name order; blank names always go last; ties broken by candidate ID.
+function sortByName(list, nameOf, dir = 1) {
+  const key = x => (nameOf(x) || '').trim().toLowerCase();
+  return [...list].sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    if (!ka || !kb) return (!ka) - (!kb);
+    return dir * ka.localeCompare(kb) || String(a.candidate_id).localeCompare(String(b.candidate_id));
+  });
 }
 
 function CandidateDetail({ candidateId, back, auth }) {
@@ -809,7 +1054,9 @@ function RankingsPage({ auth, initialJobId }) {
   const [open, setOpen] = useState(null);
   const [statusFilter, setStatusFilter] = useState('all');
   const [minScore, setMinScore] = useState('');
+  const [maxScore, setMaxScore] = useState('');
   const [nameFilter, setNameFilter] = useState('');
+  const [sortBy, setSortBy] = useState('score');   // score = high to low (rank order) / score_asc / az / za
 
   // Default to the first job once the list arrives
   useEffect(() => { if (!jobId && jobs.length) setJobId(jobs[0].job_id); }, [jobs, jobId]);
@@ -842,14 +1089,20 @@ function RankingsPage({ auth, initialJobId }) {
   const job = jobs.find(j => j.job_id === jobId);
   const counts = rows.reduce((acc, r) => { const s = r.status || 'new'; acc[s] = (acc[s] || 0) + 1; return acc; }, {});
   const min = minScore === '' ? null : Number(minScore);
+  const max = maxScore === '' ? null : Number(maxScore);
   const name = nameFilter.trim().toLowerCase();
-  const shown = rows.filter(r => (statusFilter === 'all' || (r.status || 'new') === statusFilter)
+  const matching = rows.filter(r => (statusFilter === 'all' || (r.status || 'new') === statusFilter)
     && (min === null || Number(r.overall_score) >= min)
+    && (max === null || Number(r.overall_score) <= max)
     && (!name || `${r.candidate_name} ${r.candidate_id}`.toLowerCase().includes(name)));
-  const filtering = statusFilter !== 'all' || min !== null || name;
+  // Rank numbers always come from the score; sorting by name only changes the order shown
+  const shown = sortBy === 'score' ? matching
+    : sortBy === 'score_asc' ? [...matching].reverse()
+    : sortByName(matching, r => r.candidate_name, sortBy === 'za' ? -1 : 1);
+  const filtering = statusFilter !== 'all' || min !== null || max !== null || name;
 
   return <>
-    <PageHeading eyebrow="MATCH ANALYSIS" title="Candidate rankings" description="Candidates ranked for a job, with the score breakdown and the reasons behind each score. Shortlist or reject candidates as you review them."/>
+    <PageHeading eyebrow="MATCH ANALYSIS" title="Candidate Rankings" description="Candidates ranked for a job, with the score breakdown and the reasons behind each score. Shortlist or reject candidates as you review them."/>
     <div className="card toolbar">
       <label className="field grow"><span>Job</span>
         <select value={jobId} onChange={e => setJobId(e.target.value)}>
@@ -868,16 +1121,26 @@ function RankingsPage({ auth, initialJobId }) {
           className={`status-tab ${statusFilter === s ? 'active' : ''}`} onClick={() => setStatusFilter(s)}>
           {s === 'all' ? 'All' : STATUS_LABELS[s]} <small>{s === 'all' ? rows.length : (counts[s] || 0)}</small></button>)}
       </div>
-      <label className="field small-field"><span>Minimum score</span>
+      <label className="field small-field"><span>Minimum Score</span>
         <input type="number" min="0" max="100" step="5" value={minScore} onChange={e => setMinScore(e.target.value)} placeholder="Any"/></label>
-      <label className="field grow"><span>Find in results</span>
+      <label className="field small-field"><span>Maximum Score</span>
+        <input type="number" min="0" max="100" step="5" value={maxScore} onChange={e => setMaxScore(e.target.value)} placeholder="Any"/></label>
+      <label className="field grow"><span>Find in Results</span>
         <span className="search-input"><Search size={15}/><input type="search" value={nameFilter} onChange={e => setNameFilter(e.target.value)} placeholder="Candidate name or ID"/></span></label>
+      <label className="field sort-field"><span>Sort By</span>
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
+          <option value="score">Score ↓</option>
+          <option value="score_asc">Score ↑</option>
+          <option value="az">Name A → Z</option>
+          <option value="za">Name Z → A</option>
+        </select>
+      </label>
     </div>
 
     <div className="card table-card">
       <div className="table-head rank-cols"><span>RANK</span><span>CANDIDATE</span><span>OVERALL</span><span>REQUIRED SKILLS</span><span>STATUS</span><span/></div>
       {loading ? <Loading text="Loading rankings…"/> : rows.length === 0
-        ? <div className="empty-row">{jobId ? `No ranking results yet for ${job ? job.title : 'this job'}. Use “Rank candidates” above to score them.` : 'Choose a job.'}</div>
+        ? <div className="empty-row">{jobId ? `No ranking results yet for ${job ? job.title : 'this job'}. Use “Rank Candidates” above to score them.` : 'Choose a job.'}</div>
         : shown.length === 0 ? <div className="empty-row">No ranked candidates match these filters.</div>
         : shown.map(r => <React.Fragment key={r.candidate_id}>
             <button className={`table-row rank-cols ${open === r.candidate_id ? 'open' : ''}`} onClick={() => setOpen(open === r.candidate_id ? null : r.candidate_id)}>
@@ -904,6 +1167,7 @@ function StatusBadge({ status }) {
 function BatchRanker({ jobId, auth, onDone }) {
   const [scope, setScope] = useState('unranked');
   const [unranked, setUnranked] = useState(null);
+  const [maxCount, setMaxCount] = useState('');   // blank = no limit
   const [progress, setProgress] = useState(null);   // { done, total, failed, running, message }
   const stopRef = useRef(false);
 
@@ -926,6 +1190,8 @@ function BatchRanker({ jobId, auth, onDone }) {
       return;
     }
     if (!ids.length) { setProgress({ done: 0, total: 0, failed: 0, running: false, message: 'Every candidate is already ranked for this job.' }); return; }
+    const cap = parseInt(maxCount, 10);
+    if (cap > 0) ids = ids.slice(0, cap);   // rank only this many, then stop on its own
 
     let done = 0, failed = 0, lastError = '';
     for (let i = 0; i < ids.length; i += RANK_BATCH_SIZE) {
@@ -957,15 +1223,19 @@ function BatchRanker({ jobId, auth, onDone }) {
   const pct = progress?.total ? Math.round((progress.done / progress.total) * 100) : 0;
   return <div className="card batch-ranker">
     <div className="batch-head">
-      <div><b>Rank candidates</b><p className="muted-text">Scores run in batches of {RANK_BATCH_SIZE} so the server stays within its memory limit. You can stop at any time; finished batches are kept.</p></div>
+      <div><b>Rank Candidates</b><p className="muted-text">Scores run in batches of {RANK_BATCH_SIZE} so the server stays within its memory limit. Set “How Many” to stop after that many candidates, or stop at any time; finished batches are kept.</p></div>
       <div className="batch-controls">
         <select value={scope} onChange={e => setScope(e.target.value)} disabled={progress?.running} aria-label="Which candidates to rank">
           <option value="unranked">Only unranked candidates{unranked !== null ? ` (${unranked})` : ''}</option>
           <option value="all">All candidates (re-score everyone)</option>
         </select>
+        <label className="batch-limit">How Many
+          <input type="number" min="1" step="25" value={maxCount} onChange={e => setMaxCount(e.target.value)}
+            disabled={progress?.running} placeholder="All" aria-label="How many candidates to rank (blank for all)"/>
+        </label>
         {progress?.running
           ? <button className="btn secondary" onClick={() => { stopRef.current = true; }}><Square size={14}/> Stop</button>
-          : <button className="btn primary" onClick={run} disabled={scope === 'unranked' && unranked === 0}><Play size={14}/> Rank candidates</button>}
+          : <button className="btn primary" onClick={run} disabled={scope === 'unranked' && unranked === 0}><Play size={14}/> Rank Candidates</button>}
       </div>
     </div>
     {progress && <div className="batch-progress" aria-live="polite">
