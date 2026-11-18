@@ -4,7 +4,7 @@ import {
   LayoutDashboard, BriefcaseBusiness, Users, FileUp, Trophy, Settings,
   Bell, ArrowUpRight, Activity, CheckCircle2, AlertCircle,
   RefreshCw, Menu, X, ExternalLink, FileText, ShieldCheck,
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, LogIn, LogOut, Plus, KeyRound,
+  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, LogIn, LogOut, Plus, KeyRound, Eye, EyeOff,
   Search, Star, XCircle, RotateCcw, Square, Play
 } from 'lucide-react';
 import './styles.css';
@@ -502,11 +502,22 @@ function AccountMenu({ email, token, roleLabel, onSignOut, onSignIn, onAuthError
   </div>;
 }
 
+// Password box with an eye button that shows or hides just this one field
+function PasswordInput(props) {
+  const [visible, setVisible] = useState(false);
+  return <span className="password-input">
+    <input {...props} type={visible ? 'text' : 'password'}/>
+    <button type="button" className="eye-btn" onClick={() => setVisible(v => !v)}
+      aria-label={visible ? 'Hide password' : 'Show password'} title={visible ? 'Hide password' : 'Show password'}>
+      {visible ? <EyeOff size={16}/> : <Eye size={16}/>}
+    </button>
+  </span>;
+}
+
 function ChangePasswordModal({ token, onClose, onAuthError }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
@@ -529,18 +540,16 @@ function ChangePasswordModal({ token, onClose, onAuthError }) {
       setError(err.status === 404 ? "Password change isn't available on the server yet." : err.message);
     } finally { setBusy(false); }
   }
-  const type = show ? 'text' : 'password';
   return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
     <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="cp-title">
       <div className="modal-head"><h2 id="cp-title"><KeyRound size={17}/> Change password</h2><button className="icon-btn" onClick={onClose} disabled={busy} aria-label="Close"><X size={18}/></button></div>
       {done ? <>
-        <div className="notice"><CheckCircle2 size={15}/> Your password has been changed. Use the new one next time you sign in.</div>
+        <div className="notice"><CheckCircle2 size={15}/> Password Changed</div>
         <div className="modal-actions"><button className="btn primary" onClick={onClose}>Done</button></div>
       </> : <form onSubmit={submit} className="modal-form">
-        <label className="field"><span>Current password</span><input type={type} required value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" autoFocus/></label>
-        <label className="field"><span>New password</span><input type={type} required minLength={8} value={next} onChange={e => setNext(e.target.value)} autoComplete="new-password"/><small className="muted-text">At least 8 characters</small></label>
-        <label className="field"><span>Confirm new password</span><input type={type} required value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password"/></label>
-        <label className="show-password"><input type="checkbox" checked={show} onChange={e => setShow(e.target.checked)}/> Show passwords</label>
+        <label className="field"><span>Current password</span><PasswordInput required value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" autoFocus/></label>
+        <label className="field"><span>New password</span><PasswordInput required minLength={8} value={next} onChange={e => setNext(e.target.value)} autoComplete="new-password"/><small className="muted-text">At least 8 characters</small></label>
+        <label className="field"><span>Confirm new password</span><PasswordInput required value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password"/></label>
         <ErrorBox message={error}/>
         <div className="modal-actions"><button type="button" className="btn secondary" onClick={onClose} disabled={busy}>Cancel</button><button type="submit" className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Update password'}</button></div>
       </form>}
