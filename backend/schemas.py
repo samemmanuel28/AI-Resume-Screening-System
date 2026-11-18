@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel
 from typing import List, Optional
 
@@ -56,6 +57,7 @@ class CandidateCreate(CandidateBase):
 
 class CandidateResponse(CandidateBase):
     id: int
+    uploaded_at: Optional[datetime] = None   # when the candidate uploaded their resume (None for bulk-imported records)
 
     class Config:
         from_attributes = True
@@ -102,6 +104,12 @@ class RankingResult(PipelineOutput):
     """What the frontend receives: the same fields, with name and rank always filled in."""
     candidate_name: str
     rank: int
+    uploaded_at: Optional[datetime] = None   # when the candidate uploaded their resume (None for bulk-imported records)
+    status: str = "new"                      # recruiter's decision: new / shortlisted / rejected
+
+
+class StatusUpdate(BaseModel):
+    status: str                              # new / shortlisted / rejected
 
 
 class RankRequest(BaseModel):
@@ -111,6 +119,13 @@ class RankRequest(BaseModel):
 # ---------- Users / auth ----------
 
 class UserCreate(BaseModel):
+    email: str
+    password: str
+    invite_code: Optional[str] = None     # recruiters only: must match RECRUITER_INVITE_CODE on the server
+    role: str = "recruiter"               # "recruiter" (needs the invite code) or "candidate" (open sign-up)
+
+
+class LoginRequest(BaseModel):
     email: str
     password: str
 
@@ -127,13 +142,12 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+    role: str = "recruiter"               # lets the frontend show the candidate or the recruiter view
 
 
 
 
 # ---------- Raw uploads ----------
-
-from datetime import datetime
 
 
 class UploadStatus(BaseModel):
@@ -148,6 +162,7 @@ class UploadStatus(BaseModel):
     job_id: Optional[str] = None
     created_at: datetime
     processed_at: Optional[datetime] = None
+    consent_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -163,3 +178,28 @@ class PendingUpload(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ---------- What a candidate sees about their own application ----------
+
+class CandidateMatch(BaseModel):
+    """A candidate's own score for the job they applied to: Sam's output without rank or other candidates."""
+    job_id: str
+    job_title: str
+    overall_score: float
+    score_breakdown: ScoreBreakdown
+    matched_required_skills: List[str]
+    missing_required_skills: List[str]
+    matched_preferred_skills: List[str]
+    missing_preferred_skills: List[str]
+    candidate_experience: Optional[float] = None
+    required_experience: Optional[float] = None
+    explanation: Explanation
+
+
+class UploadResult(UploadStatus):
+    """Upload status plus, for a resume uploaded for a job, the candidate's own match."""
+    match: Optional[CandidateMatch] = None
+    match_error: Optional[str] = None     # why no match could be calculated (e.g. ML pipeline unavailable)
+    duplicate: bool = False               # this resume matched an existing candidate, whose profile was updated
+    applied_job_title: Optional[str] = None   # title of the job applied for, for the candidate's list of applications

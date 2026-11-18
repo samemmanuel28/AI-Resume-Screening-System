@@ -218,3 +218,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .venv311/
+
+# Frontend dependencies (reinstall with npm install)
+node_modules/
