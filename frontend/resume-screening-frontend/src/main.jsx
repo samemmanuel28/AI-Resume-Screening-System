@@ -73,6 +73,8 @@ async function api(path, { method = 'GET', token, json, form, params } = {}) {
 function readStored(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } }
 function writeStored(key, value) { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch { /* storage unavailable */ } }
 
+// 0 years means the job is open to freshers; null means the JD never said
+const experienceLabel = min => min === 0 ? 'Freshers welcome' : min != null ? `${fmt(min)}+ years` : 'Not stated';
 const skillName = s => (s && typeof s === 'object') ? (s.normalized || s.raw || '') : String(s || '');
 const fmt = n => (n === null || n === undefined || Number.isNaN(Number(n))) ? '—' : Number(n).toFixed(Number.isInteger(Number(n)) ? 0 : 2);
 
@@ -339,11 +341,11 @@ function Overview({ health, error, refresh, go, isRecruiter, isCandidate }) {
         <QuickCard icon={Users} number="03" title="Candidates" desc="Browse cleaned candidate profiles." onClick={() => go('candidates')}/>
         <QuickCard icon={Trophy} number="04" title="View Rankings" desc="See ranked candidates and explanations." onClick={() => go('rankings')}/>
       </> : <>
-        <QuickCard icon={BriefcaseBusiness} number="01" title="Browse jobs" desc="See open roles and what they require." onClick={() => go('jobs')}/>
-        <QuickCard icon={FileUp} number="02" title="Apply with your resume" desc="Upload a PDF and see how well you match." onClick={() => go('upload')}/>
+        <QuickCard icon={BriefcaseBusiness} number="01" title="Browse Jobs" desc="See open roles and what they require." onClick={() => go('jobs')}/>
+        <QuickCard icon={FileUp} number="02" title="Apply with Your Resume" desc="Upload a PDF and see how well you match." onClick={() => go('upload')}/>
         {isCandidate
-          ? <QuickCard icon={FileText} number="03" title="My applications" desc="See every application you've made and your scores." onClick={() => go('applications')}/>
-          : <QuickCard icon={FileText} number="03" title="Check an application" desc="Look up your result with your application ID." onClick={() => go('upload')}/>}
+          ? <QuickCard icon={FileText} number="03" title="My Applications" desc="See every application you've made and your scores." onClick={() => go('applications')}/>
+          : <QuickCard icon={FileText} number="03" title="Check an Application" desc="Look up your result with your application ID." onClick={() => go('upload')}/>}
       </>}
     </div>
   </>;
@@ -674,7 +676,7 @@ function JobsPage({ auth, openRankings, applyToJob, setNotice }) {
         items.map(job => <button key={job.job_id} className="table-row jobs-cols" onClick={() => setSelected(job.job_id)}>
           <span><b>{job.title}</b><small>{job.job_id}</small></span>
           <span className="cell-chips"><Chips items={(job.required_skills || []).slice(0, 4)} empty="—"/>{(job.required_skills || []).length > 4 && <small>+{job.required_skills.length - 4} more</small>}</span>
-          <span>{job.required_experience?.min_years != null ? `${fmt(job.required_experience.min_years)}+ years` : 'Not stated'}</span>
+          <span>{experienceLabel(job.required_experience?.min_years)}</span>
           <span className="row-arrow"><ChevronRight size={16}/></span>
         </button>)}
     </div>
@@ -692,7 +694,7 @@ function JobDetail({ jobId, back, openRankings, applyToJob, isRecruiter }) {
     <ErrorBox message={error}/>
     {!job && !error && <Loading/>}
     {job && <>
-      <PageHeading brand={<CompanyBrand/>} eyebrow={`JOB · ${job.job_id}`} title={job.title} description={job.required_experience?.min_years != null ? `Requires ${fmt(job.required_experience.min_years)}+ years of experience` : 'Experience requirement not stated'}
+      <PageHeading brand={<CompanyBrand/>} eyebrow={`JOB · ${job.job_id}`} title={job.title} description={job.required_experience?.min_years === 0 ? 'Open to freshers, no prior work experience needed' : job.required_experience?.min_years != null ? `Requires ${fmt(job.required_experience.min_years)}+ years of experience` : 'Experience requirement not stated'}
         action={isRecruiter
           ? <button className="btn primary" onClick={() => openRankings(job.job_id)}><Trophy size={15}/> View rankings</button>
           : <button className="btn primary" onClick={() => applyToJob(job.job_id)}><FileUp size={15}/> Apply with your resume</button>}/>
@@ -789,7 +791,7 @@ function CandidatesPage({ auth }) {
       </label>
       <label className="field sort-field"><span>Sort by</span>
         <select value={sort} onChange={e => setSort(e.target.value)}>
-          <option value="added">Order added</option>
+          <option value="added">Default</option>
           <option value="az">Name A → Z</option>
           <option value="za">Name Z → A</option>
         </select>
@@ -1274,7 +1276,7 @@ function RankingDetail({ r, onStatus }) {
       <h3 className="card-title">Score breakdown</h3>
       {parts.map(([label, v]) => <div key={label} className="breakdown-row"><span>{label}</span><ScoreBar value={v}/><b>{fmt(v)}</b></div>)}
       <p className="kv">Resume uploaded: {r.uploaded_at ? fmtDateTime(r.uploaded_at) : 'bulk import (no upload)'}</p>
-      <p className="kv">Experience: {fmt(r.candidate_experience)} years (job asks for {r.required_experience ? `${fmt(r.required_experience)}+` : 'none stated'})</p>
+      <p className="kv">Experience: {fmt(r.candidate_experience)} years ({r.required_experience ? `job asks for ${fmt(r.required_experience)}+` : 'no minimum required for this job'})</p>
     </div>
     <div>
       <h3 className="card-title">Strengths</h3>
